@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2A4A">
+<title>Masala Dukaan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B2A4A'/%3E%3Cpath d='M7 14.5h18v9.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z' fill='%23F5F7FA'/%3E%3Cpath d='M6 14.5 16 7l10 7.5' fill='none' stroke='%23D97706' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1B2A4A;
+    --bg: #F5F7FA;
+    --text: #16233C;
+    --muted: #6B778C;
+    --amber: #D97706;
+    --red: #DC2626;
+    --line: #E4E8EF;
+    --soft: #EEF1F6;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font-family: inherit; touch-action: manipulation; }
+  button, [role="button"] { cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.55; }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .app { display: flex; height: 100dvh; overflow: hidden; background: var(--bg); }
+  .sidebar {
+    display: none;
+    width: 240px;
+    flex: none;
+    background: rgba(255, 255, 255, 0.92);
+    border-right: 1px solid var(--line);
+    padding: 18px 12px;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .brand { display: flex; gap: 10px; align-items: center; padding: 0 8px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 12px; background: var(--navy); color: var(--amber);
+    display: grid; place-items: center; flex: none;
+  }
+  .brand-name { font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .tiny { font-size: 12px; }
+  .side-nav { display: flex; flex-direction: column; gap: 4px; }
+  .side-link {
+    display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px;
+    border: 0; background: transparent; width: 100%; border-radius: 12px;
+    color: var(--text); font-weight: 500; font-size: 14px; text-align: left;
+  }
+  .side-link.on { background: var(--soft); color: var(--navy); font-weight: 600; }
+  .shell { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
+  .topbar {
+    background: transparent;
+    border: 0;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 0;
+    flex: none;
+    z-index: 20;
+  }
+  .bar-inner { width: 100%; max-width: 1100px; margin: 0 auto; }
+  .ios-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 8px 8px 8px 16px;
+    background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    backdrop-filter: saturate(180%) blur(22px);
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 10px 28px rgba(22, 35, 60, 0.08), 0 0 0 1px rgba(27, 42, 74, 0.04);
+  }
+  .ios-titles { flex: 1; min-width: 0; }
+  .shop-name {
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .date-line { color: var(--muted); font-size: 12px; font-weight: 500; margin-top: 2px; }
+  .ios-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+  .round-btn {
+    width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: var(--soft); color: var(--navy);
+    display: grid; place-items: center; flex: none;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+  }
+  .round-btn.on { background: var(--navy); color: #fff; }
+  .round-btn:active { transform: scale(0.96); }
+  .icon-btn {
+    width: 44px; height: 44px; border: 0; background: transparent; color: var(--navy);
+    border-radius: 12px; display: grid; place-items: center; flex: none;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+  }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn.danger { color: var(--red); }
+  .subbar { display: none; }
+  main { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
+  #main { padding: 14px 16px calc(118px + env(safe-area-inset-bottom)); }
+  .screen.enter { animation: screenIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: #fff; border-radius: 20px; padding: 16px;
+    box-shadow: 0 8px 24px rgba(22, 35, 60, 0.05);
+  }
+  .enter .stagger > * { animation: fadeUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .enter .stagger > *:nth-child(2) { animation-delay: 40ms; }
+  .enter .stagger > *:nth-child(3) { animation-delay: 70ms; }
+  .enter .stagger > *:nth-child(4) { animation-delay: 100ms; }
+  .enter .stagger > *:nth-child(5) { animation-delay: 130ms; }
+  .enter .stagger > *:nth-child(6) { animation-delay: 160ms; }
+  .enter .stagger > *:nth-child(7) { animation-delay: 190ms; }
+  .enter .stagger > *:nth-child(8) { animation-delay: 220ms; }
+  .hero { padding: 18px 18px 16px; }
+  .hero-value { margin-top: 4px; font-size: clamp(28px, 8vw, 36px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; overflow-wrap: anywhere; }
+  .hero-foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .delta {
+    display: inline-flex; align-items: center; height: 24px; padding: 0 8px;
+    border-radius: 999px; font-size: 12px; font-weight: 600;
+  }
+  .delta.up { color: #9A5B04; background: #FBF3E6; }
+  .delta.down { color: var(--red); background: #FDECEC; }
+  .delta.flat { color: var(--muted); background: var(--soft); }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .card.stat-row { padding: 14px 6px; }
+  .stat { min-width: 0; padding: 4px 8px; }
+  .stat + .stat { border-left: 1px solid var(--soft); }
+  .stat .label { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.01em; }
+  .stat-value { margin-top: 4px; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .stat .delta { margin-top: 6px; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .card-head h2 { margin: 0; }
+  .legend { display: flex; gap: 14px; margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .swatch { width: 10px; height: 10px; border-radius: 99px; display: inline-block; }
+  .swatch.navy { background: var(--navy); }
+  .swatch.amber { background: var(--amber); }
+  .chart-box { margin-top: 4px; }
+  .analytics-svg { width: 100%; height: 148px; display: block; overflow: visible; }
+  .chart-labels { display: flex; justify-content: space-between; gap: 4px; margin-top: 2px; }
+  .chart-labels span { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .chart-line {
+    fill: none; stroke: var(--navy); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: drawLine 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .chart-profit {
+    fill: none; stroke: var(--amber); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: drawLine 780ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+  }
+  .chart-area { opacity: 0; animation: fade 520ms ease 120ms forwards; }
+  .meter { margin-top: 12px; }
+  .meter:first-of-type { margin-top: 0; }
+  .meter-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .meter-track { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+  .meter-fill { display: block; height: 100%; width: 100%; border-radius: 99px; transform: scaleX(0); transform-origin: left center; background: var(--navy); }
+  .meter-fill.amber { background: var(--amber); }
+  .meter-fill.red { background: var(--red); }
+  .meter-fill.go { transform: scaleX(var(--p, 0)); transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .mini-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .mini-metrics div { background: var(--bg); border-radius: 12px; padding: 8px 10px; }
+  .mini-metrics .label { font-size: 11px; }
+  .mini-metrics strong { display: block; margin-top: 2px; font-size: 13px; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kpi .label { color: var(--muted); font-size: 12px; font-weight: 500; }
+  .kpi .value { margin-top: 6px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .pos { color: var(--amber); }
+  .neg { color: var(--red); }
+  .muted { color: var(--muted); }
+  .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+  .seg {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: #fff; border-radius: 12px; padding: 4px;
+    box-shadow: 0 8px 24px rgba(22, 35, 60, 0.06);
+  }
+  .seg button {
+    height: 44px; border: 0; background: transparent; border-radius: 10px;
+    color: var(--muted); font-weight: 600; font-size: 14px;
+  }
+  .seg button.on { background: var(--navy); color: #fff; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .actions .btn { padding: 0 8px; font-size: 13px; }
+  .btn {
+    height: 48px; border-radius: 12px; padding: 0 14px; font-weight: 600; font-size: 14px;
+    border: 1px solid transparent; background: #fff; color: var(--navy);
+  }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:active { background: #152238; }
+  button.btn, .chip, .seg button, .tab, .side-link, .more-tile, .search-hit, .pick {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease, color 180ms ease;
+  }
+  button.btn:active, .chip:active, .seg button:active, .side-link:active, .more-tile:active, .search-hit:active, .pick:active {
+    transform: scale(0.96);
+  }
+  .btn-secondary { background: #fff; color: var(--navy); border-color: var(--navy); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-block { width: 100%; }
+  .btn-sm { height: 44px; padding: 0 12px; }
+  .chart {
+    display: flex; align-items: flex-end; gap: 6px; height: 168px;
+    overflow-x: auto; padding-top: 28px;
+  }
+  .bar-col {
+    position: relative; flex: 1 0 28px; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    border: 0; background: transparent; padding: 0; min-width: 28px; color: inherit;
+  }
+  .bar {
+    width: 100%; max-width: 36px; background: var(--navy); border-radius: 6px 6px 2px 2px;
+    min-height: 2px;
+  }
+  .bar-label { margin-top: 6px; font-size: 11px; color: var(--muted); font-weight: 500; }
+  .tip {
+    display: none; position: absolute; top: 0; left: 50%; transform: translate(-50%, -100%);
+    background: var(--navy); color: #fff; font-size: 11px; font-weight: 600;
+    padding: 4px 6px; border-radius: 8px; white-space: nowrap; z-index: 2;
+  }
+  .bar-col.on .tip, .bar-col:hover .tip { display: block; }
+  .rank, .line {
+    display: flex; justify-content: space-between; gap: 12px; align-items: center;
+    padding: 10px 0; border-top: 1px solid var(--soft);
+  }
+  .rank:first-of-type, .line:first-of-type { border-top: 0; padding-top: 0; }
+  .rank-name, .line-name { font-weight: 600; }
+  .warn { color: var(--amber); display: flex; gap: 8px; align-items: center; }
+  .row-actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+  .item-meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .prices { display: flex; gap: 12px; margin-top: 8px; font-size: 13px; font-weight: 500; }
+  .group-h {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 4px;
+  }
+  .empty {
+    text-align: center; padding: 28px 12px; display: flex; flex-direction: column;
+    align-items: center; gap: 10px; color: var(--navy);
+  }
+  .empty p { margin: 0; color: var(--text); font-weight: 500; }
+  .tabbar {
+    position: fixed; left: 12px; right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 30;
+    display: flex; align-items: center;
+    background: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    backdrop-filter: saturate(180%) blur(22px);
+    height: 64px;
+    padding: 6px;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 12px 32px rgba(22, 35, 60, 0.12), 0 0 0 1px rgba(27, 42, 74, 0.04);
+  }
+  .tab {
+    flex: 1; height: 52px; border: 0; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; font-size: 11px; font-weight: 500; border-radius: 20px;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms ease, color 220ms ease;
+  }
+  .tab.on { color: var(--navy); font-weight: 600; background: var(--soft); }
+  .tab:active { transform: scale(0.96); }
+  .fab {
+    position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom));
+    width: 56px; height: 56px; border-radius: 50%; border: 0; z-index: 32;
+    background: var(--navy); color: var(--amber);
+    box-shadow: 0 8px 20px rgba(27, 42, 74, 0.28);
+    display: grid; place-items: center;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  }
+  .fab:active { transform: scale(0.96); }
+  .fab.off, body.pop-open .fab, body.sheet-open .fab { opacity: 0; pointer-events: none; transform: scale(0.92); }
+  #sheets { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+  #sheets.on, #sheets.closing { pointer-events: auto; }
+  .backdrop {
+    position: absolute; inset: 0; background: rgba(22, 35, 60, 0.4); z-index: 1;
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+  #sheets.on .backdrop { opacity: 1; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    background: #fff; border-radius: 28px 28px 0 0;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+    max-height: min(92dvh, 760px); overflow: auto;
+    transform: translateY(110%);
+    transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  #sheets.on .sheet { transform: translateY(0); }
+  .grab { width: 36px; height: 4px; border-radius: 4px; background: #D5DCE6; margin: 4px auto 10px; }
+  .sheet h2 { margin: 0 0 14px; font-size: 18px; font-weight: 700; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; margin-bottom: 12px; }
+  .field span.help { font-weight: 400; color: var(--muted); }
+  input, select, textarea {
+    height: 48px; border-radius: 12px; border: 1px solid #D5DCE6; padding: 0 12px;
+    font-size: 15px; font-weight: 500; color: var(--text); background: #fff; width: 100%;
+  }
+  textarea { height: auto; min-height: 80px; padding: 12px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: #fff; color: var(--text); font-weight: 600; font-size: 13px;
+  }
+  .chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .form-error { color: var(--red); font-size: 13px; font-weight: 500; min-height: 0; margin: 0 0 8px; }
+  .pick {
+    width: 100%; text-align: left; border: 0; background: var(--bg); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 2px;
+    min-height: 44px; color: inherit;
+  }
+  .picked {
+    background: var(--soft); border-radius: 12px; padding: 12px; margin-bottom: 12px; font-weight: 600;
+  }
+  .preview-line { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 600; }
+  .key-row { display: flex; gap: 8px; align-items: center; }
+  .key-row input { flex: 1; }
+  .hint { font-size: 13px; color: var(--muted); margin: 8px 0; }
+  .ok-text { color: var(--navy); font-weight: 600; }
+  .bad-text { color: var(--red); font-weight: 600; }
+  .danger-zone { border: 1px solid #F1C5C5; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--soft); font-size: 13px; }
+  th { color: var(--muted); font-weight: 500; }
+  td.num, th.num { text-align: right; }
+  .month-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .call { display: flex; flex-direction: column; gap: 12px; min-height: calc(100dvh - 210px); }
+  .mic-wrap { position: relative; width: 168px; height: 168px; margin: 8px auto 0; display: grid; place-items: center; }
+  .ring {
+    position: absolute; inset: 10px; border-radius: 50%; border: 2px solid rgba(217, 119, 6, 0.45);
+    opacity: 0;
+  }
+  .mic-wrap.is-live .ring { animation: pulse 1.6s ease-out infinite; }
+  .mic-wrap.is-live .ring.d2 { animation-delay: 0.5s; }
+  .mic-btn {
+    width: 112px; height: 112px; border-radius: 50%; border: 0; background: var(--navy); color: #fff;
+    display: grid; place-items: center; position: relative; z-index: 1;
+  }
+  .status { text-align: center; font-weight: 600; color: var(--navy); }
+  .interim { text-align: center; color: var(--muted); min-height: 20px; font-size: 13px; }
+  .transcript { display: flex; flex-direction: column; gap: 8px; overflow: auto; max-height: 280px; flex: 1; }
+  .bubble { padding: 10px 12px; border-radius: 12px; max-width: 86%; font-weight: 500; white-space: pre-wrap; }
+  .bubble.user { align-self: flex-end; background: var(--navy); color: #fff; }
+  .bubble.agent { align-self: flex-start; background: #fff; border: 1px solid var(--line); }
+  .type-row { display: flex; gap: 8px; }
+  .type-row input { flex: 1; }
+  .type-row .btn { width: auto; padding: 0 16px; }
+  .search-hit {
+    width: 100%; text-align: left; background: transparent; border: 0;
+    min-height: 56px; padding: 8px 8px; color: inherit; border-radius: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .search-hit:active { background: var(--soft); }
+  .search-ico {
+    width: 36px; height: 36px; border-radius: 12px; background: var(--soft); color: var(--navy);
+    display: grid; place-items: center; flex: none;
+  }
+  .search-copy { min-width: 0; flex: 1; }
+  .search-copy strong { display: block; font-weight: 600; }
+  .search-copy span { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .search-group { padding: 8px 8px 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  #popovers { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
+  #popovers.on { pointer-events: auto; }
+  .pop-back {
+    position: absolute; inset: 0; background: rgba(22, 35, 60, 0.16);
+    opacity: 0; transition: opacity 280ms ease;
+  }
+  #popovers.on .pop-back { opacity: 1; }
+  .search-pop, .more-pop {
+    position: fixed; z-index: 2; background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 24px 60px rgba(22, 35, 60, 0.18), 0 0 0 1px rgba(27, 42, 74, 0.05);
+    opacity: 0;
+    transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  }
+  .search-pop {
+    display: flex; flex-direction: column;
+    max-height: min(68dvh, 520px); overflow: hidden;
+    transform: scale(0.92) translateY(-8px);
+    transform-origin: top right;
+  }
+  .more-pop {
+    left: 16px; right: 16px;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    padding: 14px;
+    transform: scale(0.9) translateY(12px);
+    transform-origin: 85% 100%;
+  }
+  #popovers.on .search-pop, #popovers.on .more-pop { opacity: 1; transform: none; }
+  .search-field {
+    display: flex; align-items: center; gap: 8px;
+    margin: 12px 12px 4px; padding: 0 6px 0 12px;
+    height: 48px; border-radius: 14px; background: var(--bg);
+  }
+  .search-field svg { color: var(--muted); flex: none; }
+  .search-field input {
+    height: 44px; border: 0; background: transparent; padding: 0; border-radius: 0;
+    box-shadow: none;
+  }
+  .search-field input:focus { outline: none; }
+  .search-cancel {
+    border: 0; background: transparent; color: var(--navy); font-weight: 600; font-size: 14px;
+    height: 40px; padding: 0 8px; flex: none;
+  }
+  #search-results { overflow: auto; padding: 4px 6px 10px; }
+  .search-empty { margin: 0; padding: 14px 12px; }
+  .more-kicker { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; margin: 2px 4px 10px; }
+  .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .more-tile {
+    text-align: left; border: 0; background: var(--bg); color: var(--text);
+    border-radius: 18px; padding: 12px; min-height: 108px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  }
+  .more-tile.on { background: var(--navy); color: #fff; }
+  .more-tile.on .more-sub { color: rgba(255, 255, 255, 0.72); }
+  .more-ico {
+    width: 36px; height: 36px; border-radius: 12px; background: #fff; color: var(--navy);
+    display: grid; place-items: center;
+    box-shadow: 0 4px 12px rgba(22, 35, 60, 0.06);
+  }
+  .more-tile.on .more-ico { background: rgba(255, 255, 255, 0.14); color: #fff; box-shadow: none; }
+  .more-title { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+  .more-sub { font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.3; }
+  .toast {
+    background: var(--navy); color: #fff; border-radius: 16px; padding: 12px 14px;
+    box-shadow: 0 8px 24px rgba(22, 35, 60, 0.2); font-weight: 500;
+    animation: fadeUp 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #toasts {
+    position: fixed; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom));
+    z-index: 70; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    max-width: 420px; margin: 0 auto;
+  }
+  .leaving { animation: fadeOut 180ms ease forwards; }
+  @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeOut { to { opacity: 0; transform: translateY(-6px); } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes drawLine { to { stroke-dashoffset: 0; } }
+  @keyframes pulse {
+    0% { transform: scale(0.82); opacity: 0.7; }
+    100% { transform: scale(1.18); opacity: 0; }
+  }
+  @media (min-width: 1024px) {
+    .sidebar { display: flex; }
+    .tabbar, .fab { display: none !important; }
+    #main { padding: 20px 24px 48px; }
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    .kpi .value { font-size: 22px; }
+    #sheets .sheet {
+      position: absolute;
+      width: min(480px, calc(100% - 48px));
+      left: 0; right: 0;
+      margin: 0 auto;
+      bottom: 24px;
+      border-radius: 24px;
+      padding-bottom: 16px;
+    }
+    #toasts { bottom: 24px; }
+    .more-pop { left: auto; width: min(380px, calc(100% - 48px)); right: 24px; bottom: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .chart-line, .chart-profit { stroke-dashoffset: 0 !important; }
+    .chart-area { opacity: 1 !important; }
+    .meter-fill { transform: scaleX(var(--p, 1)) !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell">
+    <header class="topbar"><div class="bar-inner top-row" id="topbar"></div></header>
+    <div class="subbar" id="subbar"></div>
+    <main><div class="bar-inner" id="main"></div></main>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<button class="fab" id="fab" type="button" data-act="nav" data-screen="agent" aria-label="Call Agent"></button>
+<div id="popovers"></div>
+<div id="sheets"></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+(function () {
+  "use strict";
+  const KEY = "masala-dukaan.v1";
+  const UNITS = ["kg", "gram", "piece"];
+  const BUILTIN_CATS = ["Thaili/Bags", "Transport", "Chai/Food", "Rent", "Other"];
+  const PROVIDERS = [
+    ["gemini", "Gemini"],
+    ["openrouter", "OpenRouter"],
+    ["grok", "Grok/xAI"],
+    ["openai", "OpenAI"],
+    ["custom", "Custom OpenAI-compatible"]
+  ];
+  const DEFAULT_MODELS = {
+    gemini: "gemini-2.5-flash",
+    openrouter: "openai/gpt-4o-mini",
+    grok: "grok-3",
+    openai: "gpt-4o-mini",
+    custom: ""
+  };
+  const ALL_DEFAULTS = new Set(Object.values(DEFAULT_MODELS).filter(Boolean));
+  const ICONS = {
+    dashboard: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+    sales: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    stock: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/>',
+    khata: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    expense: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 10h8"/><path d="M8 14h5"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+    close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    chev: '<path d="m9 18 6-6-6-6"/>',
+    chevL: '<path d="m15 18-6-6 6-6"/>',
+    store: '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20"/>'
+  };
+
+  function svg(name, size) {
+    const s = size || 22;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
+  }
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, function (c) {
+      if (c === "&") return "\u0026amp;";
+      if (c === "<") return "\u0026lt;";
+      if (c === ">") return "\u0026gt;";
+      if (c === '"') return "\u0026quot;";
+      return "\u0026#39;";
+    });
+  }
+  function uid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+  function roundMoney(n) {
+    return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  }
+  function roundQty(n) {
+    return Math.round((Number(n) + Number.EPSILON) * 1000) / 1000;
+  }
+  function num(v) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  function isoDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+  function today() { return isoDate(new Date()); }
+  function addDays(iso, n) {
+    const p = iso.split("-").map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    d.setDate(d.getDate() + n);
+    return isoDate(d);
+  }
+  function startOfWeek(d) {
+    const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = dt.getDay();
+    dt.setDate(dt.getDate() - (day === 0 ? 6 : day - 1));
+    return dt;
+  }
+  function shiftMonth(ym, delta) {
+    const p = ym.split("-").map(Number);
+    return isoDate(new Date(p[0], p[1] - 1 + delta, 1)).slice(0, 7);
+  }
+  function isDate(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function prettyDate(iso) {
+    const p = iso.split("-").map(Number);
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
+  function monthLabel(ym) {
+    const p = ym.split("-").map(Number);
+    return new Date(p[0], p[1] - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  }
+  function todayHeader() {
+    return new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
+  }
+  function todayLong() {
+    return new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+  function fmtTime(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  }
+  function formatRs(n) {
+    const v = roundMoney(Number(n) || 0);
+    const abs = Math.abs(v);
+    let s;
+    try { s = abs.toLocaleString("en-PK", { maximumFractionDigits: 2 }); }
+    catch (e) { s = String(abs); }
+    return (v < 0 ? "-" : "") + "Rs " + s;
+  }
+  function fmtQty(n) { return String(roundQty(Number(n) || 0)); }
+  function normName(s) { return String(s || "").toLowerCase().replace(/[\s._-]+/g, " ").trim(); }
+  function saleTotal(s) { return roundMoney(Number(s.sellingPrice) * Number(s.quantity)); }
+  function saleProfit(s) { return roundMoney((Number(s.sellingPrice) - Number(s.costPrice)) * Number(s.quantity)); }
+  function inPeriod(dateStr, period) {
+    const now = new Date();
+    const t = isoDate(now);
+    if (period === "today") return dateStr === t;
+    if (period === "week") {
+      const start = isoDate(startOfWeek(now));
+      return dateStr >= start && dateStr <= addDays(start, 6);
+    }
+    if (period === "month") return dateStr.slice(0, 7) === t.slice(0, 7);
+    return true;
+  }
+  function defaultState() {
+    return {
+      shopName: "Masala Dukaan",
+      settings: { provider: "gemini", apiKey: "", model: DEFAULT_MODELS.gemini, baseUrl: "", voice: "hi-IN" },
+      items: [], sales: [], expenses: [], customers: [], entries: [], customCategories: []
+    };
+  }
+  function normalizeItem(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const name = String(raw.name || "").trim();
+    const unit = String(raw.unit || "").toLowerCase();
+    if (!name || UNITS.indexOf(unit) < 0) return null;
+    const quantity = num(raw.quantity);
+    const costPrice = num(raw.costPrice);
+    const sellingPrice = num(raw.sellingPrice);
+    const alertLimit = num(raw.alertLimit);
+    if (quantity === null || quantity < 0 || costPrice === null || costPrice < 0 || sellingPrice === null || sellingPrice < 0) return null;
+    return {
+      id: String(raw.id || uid()), name: name.slice(0, 80), unit,
+      quantity: roundQty(quantity), costPrice: roundMoney(costPrice), sellingPrice: roundMoney(sellingPrice),
+      alertLimit: roundQty(alertLimit === null || alertLimit < 0 ? 0 : alertLimit),
+      createdAt: typeof raw.createdAt === "string" ? raw.createdAt : new Date().toISOString()
+    };
+  }
+  function normalizeSale(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const quantity = num(raw.quantity);
+    const costPrice = num(raw.costPrice);
+    const sellingPrice = num(raw.sellingPrice);
+    if (!isDate(raw.date) || quantity === null || quantity <= 0 || costPrice === null || costPrice < 0 || sellingPrice === null || sellingPrice < 0) return null;
+    const name = String(raw.itemName || "").trim();
+    if (!name) return null;
+    const unit = UNITS.indexOf(String(raw.unit || "").toLowerCase()) >= 0 ? String(raw.unit).toLowerCase() : "piece";
+    return {
+      id: String(raw.id || uid()), itemId: String(raw.itemId || ""), itemName: name.slice(0, 80), unit,
+      quantity: roundQty(quantity), costPrice: roundMoney(costPrice), sellingPrice: roundMoney(sellingPrice),
+      total: roundMoney(sellingPrice * quantity), profit: roundMoney((sellingPrice - costPrice) * quantity),
+      date: raw.date, createdAt: typeof raw.createdAt === "string" ? raw.createdAt : raw.date + "T12:00:00"
+    };
+  }
+  function normalizeExpense(raw) {
+    if (!raw || typeof raw !== "object" || !isDate(raw.date)) return null;
+    const amount = num(raw.amount);
+    const category = String(raw.category || "").trim();
+    if (amount === null || amount <= 0 || !category) return null;
+    return {
+      id: String(raw.id || uid()), category: category.slice(0, 40), amount: roundMoney(amount),
+      date: raw.date, note: String(raw.note || "").slice(0, 200),
+      createdAt: typeof raw.createdAt === "string" ? raw.createdAt : raw.date + "T12:00:00"
+    };
+  }
+  function normalizeCustomer(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const name = String(raw.name || "").trim();
+    if (!name) return null;
+    return {
+      id: String(raw.id || uid()), name: name.slice(0, 80), phone: String(raw.phone || "").slice(0, 20),
+      createdAt: typeof raw.createdAt === "string" ? raw.createdAt : new Date().toISOString()
+    };
+  }
+  function normalizeEntry(raw) {
+    if (!raw || typeof raw !== "object" || !isDate(raw.date)) return null;
+    const amount = num(raw.amount);
+    if (amount === null || amount <= 0) return null;
+    if (raw.type !== "udhaar" && raw.type !== "payment") return null;
+    if (!raw.customerId) return null;
+    return {
+      id: String(raw.id || uid()), customerId: String(raw.customerId), type: raw.type,
+      amount: roundMoney(amount), note: String(raw.note || "").slice(0, 200), date: raw.date,
+      createdAt: typeof raw.createdAt === "string" ? raw.createdAt : raw.date + "T12:00:00"
+    };
+  }
+  function sanitize(input) {
+    const next = defaultState();
+    const d = input && input.data && typeof input.data === "object" ? input.data : input;
+    if (!d || typeof d !== "object") return next;
+    if (typeof d.shopName === "string" && d.shopName.trim()) next.shopName = d.shopName.trim().slice(0, 60);
+    if (d.settings && typeof d.settings === "object") {
+      const p = String(d.settings.provider || "");
+      if (DEFAULT_MODELS[p] !== undefined) next.settings.provider = p;
+      if (typeof d.settings.apiKey === "string") next.settings.apiKey = d.settings.apiKey;
+      if (typeof d.settings.model === "string") next.settings.model = d.settings.model.slice(0, 120);
+      if (typeof d.settings.baseUrl === "string") next.settings.baseUrl = d.settings.baseUrl.slice(0, 300);
+      if (d.settings.voice === "ur-PK" || d.settings.voice === "hi-IN") next.settings.voice = d.settings.voice;
+    }
+    next.items = (Array.isArray(d.items) ? d.items : []).map(normalizeItem).filter(Boolean);
+    next.sales = (Array.isArray(d.sales) ? d.sales : []).map(normalizeSale).filter(Boolean);
+    next.expenses = (Array.isArray(d.expenses) ? d.expenses : []).map(normalizeExpense).filter(Boolean);
+    next.customers = (Array.isArray(d.customers) ? d.customers : []).map(normalizeCustomer).filter(Boolean);
+    const ids = new Set(next.customers.map(function (c) { return c.id; }));
+    next.entries = (Array.isArray(d.entries) ? d.entries : []).map(normalizeEntry).filter(function (e) { return e && ids.has(e.customerId); });
+    next.customCategories = (Array.isArray(d.customCategories) ? d.customCategories : [])
+      .map(function (c) { return String(c || "").trim().slice(0, 40); })
+      .filter(function (c) { return c && BUILTIN_CATS.indexOf(c) < 0; });
+    return next;
+  }
+
+  let state = load();
+  const ui = {
+    stack: ["dashboard"],
+    period: "today",
+    reportMode: "daily",
+    reportMonth: today().slice(0, 7),
+    stockQuery: "",
+    sheet: null,
+    confirm: null,
+    saleItemId: null,
+    animateKpi: true,
+    customerId: null,
+    lastScreen: null,
+    popover: null,
+    call: blankCall()
+  };
+  let rec = null;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return defaultState();
+      return sanitize(JSON.parse(raw));
+    } catch (e) {
+      return defaultState();
+    }
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ app: "masala-dukaan", version: 1, exportedAt: new Date().toISOString(), data: state }));
+    } catch (e) {
+      toast("Could not save on this device.");
+    }
+  }
+  function replaceState(next) {
+    state = next;
+    save();
+  }
+  function blankCall() {
+    return { active: false, status: "Listening", lines: [], log: [], busy: false, micError: "" };
+  }
+  function screen() { return ui.stack[ui.stack.length - 1] || "dashboard"; }
+  function toast(msg) {
+    const box = document.getElementById("toasts");
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2200);
+  }
+  function sumRange(start, end) {
+    let sales = 0, gross = 0, expenses = 0;
+    state.sales.forEach(function (s) {
+      if (s.date >= start && s.date <= end) { sales += saleTotal(s); gross += saleProfit(s); }
+    });
+    state.expenses.forEach(function (e) {
+      if (e.date >= start && e.date <= end) expenses += Number(e.amount);
+    });
+    sales = roundMoney(sales); gross = roundMoney(gross); expenses = roundMoney(expenses);
+    return { sales: sales, gross: gross, expenses: expenses, net: roundMoney(gross - expenses) };
+  }
+  function metrics(period) {
+    const now = new Date();
+    let start, end;
+    if (period === "today") { start = end = isoDate(now); }
+    else if (period === "week") { start = isoDate(startOfWeek(now)); end = addDays(start, 6); }
+    else if (period === "month") {
+      start = isoDate(now).slice(0, 7) + "-01";
+      const p = start.split("-").map(Number);
+      end = isoDate(new Date(p[0], p[1], 0));
+    } else { start = "0000-01-01"; end = "9999-12-31"; }
+    const totals = sumRange(start, end);
+    return {
+      sales: state.sales.filter(function (s) { return inPeriod(s.date, period); }),
+      expenses: state.expenses.filter(function (e) { return inPeriod(e.date, period); }),
+      totalSales: totals.sales, gross: totals.gross, exp: totals.expenses, net: totals.net
+    };
+  }
+  function balanceOf(customerId) {
+    let n = 0;
+    state.entries.forEach(function (e) {
+      if (e.customerId !== customerId) return;
+      n += e.type === "udhaar" ? Number(e.amount) : -Number(e.amount);
+    });
+    return roundMoney(n);
+  }
+  function pendingTotal() {
+    return roundMoney(state.customers.reduce(function (a, c) {
+      const b = balanceOf(c.id);
+      return a + (b > 0 ? b : 0);
+    }, 0));
+  }
+  function lowStock() {
+    return state.items.filter(function (i) { return i.quantity < i.alertLimit; });
+  }
+  function matchNamed(list, spoken) {
+    const n = normName(spoken);
+    if (!n) return { status: "missing" };
+    const exact = list.filter(function (x) { return normName(x.name) === n; });
+    if (exact.length === 1) return { status: "one", item: exact[0] };
+    if (exact.length > 1) return { status: "many", items: exact };
+    if (n.length < 2) return { status: "missing" };
+    const partial = list.filter(function (x) {
+      const nn = normName(x.name);
+      return nn.includes(n) || n.includes(nn);
+    });
+    if (partial.length === 1) return { status: "one", item: partial[0] };
+    if (partial.length > 1) return { status: "many", items: partial };
+    return { status: "none" };
+  }
+  function itemById(id) { return state.items.find(function (i) { return i.id === id; }); }
+  function customerById(id) { return state.customers.find(function (c) { return c.id === id; }); }
+
+  function upsertItem(data, id) {
+    const name = String(data.name || "").trim();
+    const unit = String(data.unit || "");
+    const quantity = num(data.quantity);
+    const costPrice = num(data.costPrice);
+    const sellingPrice = num(data.sellingPrice);
+    const alertLimit = num(data.alertLimit);
+    if (!name) return { ok: false, error: "Enter an item name." };
+    if (UNITS.indexOf(unit) < 0) return { ok: false, error: "Choose a unit." };
+    if (quantity === null || quantity < 0) return { ok: false, error: "Enter a quantity of zero or more." };
+    if (costPrice === null || costPrice < 0) return { ok: false, error: "Enter a cost price." };
+    if (sellingPrice === null || sellingPrice < 0) return { ok: false, error: "Enter a selling price." };
+    if (alertLimit === null || alertLimit < 0) return { ok: false, error: "Enter a low-stock alert of zero or more." };
+    if (id) {
+      const item = itemById(id);
+      if (!item) return { ok: false, error: "Item not found." };
+      item.name = name.slice(0, 80); item.unit = unit; item.quantity = roundQty(quantity);
+      item.costPrice = roundMoney(costPrice); item.sellingPrice = roundMoney(sellingPrice);
+      item.alertLimit = roundQty(alertLimit);
+      save();
+      return { ok: true, item: item };
+    }
+    const item = {
+      id: uid(), name: name.slice(0, 80), unit, quantity: roundQty(quantity),
+      costPrice: roundMoney(costPrice), sellingPrice: roundMoney(sellingPrice),
+      alertLimit: roundQty(alertLimit), createdAt: new Date().toISOString()
+    };
+    state.items.push(item);
+    save();
+    return { ok: true, item: item };
+  }
+  function restockItem(id, qty) {
+    const item = itemById(id);
+    const q = num(qty);
+    if (!item) return { ok: false, error: "Item not found." };
+    if (q === null || q <= 0) return { ok: false, error: "Enter a quantity greater than zero." };
+    item.quantity = roundQty(item.quantity + q);
+    save();
+    return { ok: true, item: item };
+  }
+  function deleteItem(id) {
+    state.items = state.items.filter(function (i) { return i.id !== id; });
+    save();
+  }
+  function stockAvailable(itemId, ignoreSaleId) {
+    const item = itemById(itemId);
+    if (!item) return 0;
+    let q = item.quantity;
+    if (ignoreSaleId) {
+      const sale = state.sales.find(function (s) { return s.id === ignoreSaleId; });
+      if (sale && sale.itemId === itemId) q += sale.quantity;
+    }
+    return roundQty(q);
+  }
+  function applySale(payload, existingId) {
+    const item = itemById(payload.itemId);
+    const quantity = num(payload.quantity);
+    const sellingPrice = num(payload.sellingPrice);
+    if (!item) return { ok: false, error: "Select an item." };
+    if (quantity === null || quantity <= 0) return { ok: false, error: "Enter a quantity greater than zero." };
+    if (sellingPrice === null || sellingPrice < 0) return { ok: false, error: "Enter a selling price." };
+    const available = stockAvailable(item.id, existingId || null);
+    if (quantity - available > 1e-9) {
+      return { ok: false, error: "Not enough stock. " + item.name + " has " + fmtQty(available) + " " + item.unit + " left." };
+    }
+    const snapshot = JSON.parse(JSON.stringify(state.items));
+    const salesSnapshot = JSON.parse(JSON.stringify(state.sales));
+    if (existingId) {
+      const old = state.sales.find(function (s) { return s.id === existingId; });
+      const oldItem = old ? itemById(old.itemId) : null;
+      if (old && oldItem) oldItem.quantity = roundQty(oldItem.quantity + old.quantity);
+    }
+    const live = itemById(item.id);
+    if (!live || live.quantity + 1e-9 < quantity) {
+      state.items = snapshot;
+      return { ok: false, error: "Not enough stock. " + item.name + " has " + fmtQty(available) + " " + item.unit + " left." };
+    }
+    live.quantity = roundQty(live.quantity - quantity);
+    const prev = existingId ? state.sales.find(function (s) { return s.id === existingId; }) : null;
+    const cost = prev && prev.itemId === live.id ? Number(prev.costPrice) : live.costPrice;
+    const row = {
+      id: existingId || uid(),
+      itemId: live.id,
+      itemName: live.name,
+      unit: live.unit,
+      quantity: roundQty(quantity),
+      costPrice: roundMoney(cost),
+      sellingPrice: roundMoney(sellingPrice),
+      total: roundMoney(sellingPrice * quantity),
+      profit: roundMoney((sellingPrice - cost) * quantity),
+      date: prev ? prev.date : today(),
+      createdAt: prev ? prev.createdAt : new Date().toISOString()
+    };
+    if (prev) {
+      const idx = state.sales.findIndex(function (s) { return s.id === existingId; });
+      if (idx < 0) { state.items = snapshot; state.sales = salesSnapshot; return { ok: false, error: "Sale not found." }; }
+      state.sales[idx] = row;
+    } else state.sales.push(row);
+    save();
+    return { ok: true, sale: row };
+  }
+  function deleteSale(id) {
+    const sale = state.sales.find(function (s) { return s.id === id; });
+    if (!sale) return;
+    const item = itemById(sale.itemId);
+    if (item) item.quantity = roundQty(item.quantity + sale.quantity);
+    state.sales = state.sales.filter(function (s) { return s.id !== id; });
+    save();
+  }
+  function saveExpense(data, id) {
+    const amount = num(data.amount);
+    let category = String(data.category || "").trim();
+    if (category === "__custom") category = String(data.custom || "").trim();
+    if (!category) return { ok: false, error: "Choose or enter a category." };
+    if (amount === null || amount <= 0) return { ok: false, error: "Enter an amount greater than zero." };
+    if (!isDate(data.date)) return { ok: false, error: "Choose a date." };
+    if (BUILTIN_CATS.indexOf(category) < 0 && state.customCategories.indexOf(category) < 0) {
+      state.customCategories.push(category.slice(0, 40));
+    }
+    const row = {
+      id: id || uid(), category: category.slice(0, 40), amount: roundMoney(amount),
+      date: data.date, note: String(data.note || "").slice(0, 200),
+      createdAt: id ? (state.expenses.find(function (e) { return e.id === id; }) || {}).createdAt || new Date().toISOString() : new Date().toISOString()
+    };
+    if (id) {
+      const idx = state.expenses.findIndex(function (e) { return e.id === id; });
+      if (idx < 0) return { ok: false, error: "Expense not found." };
+      state.expenses[idx] = row;
+    } else state.expenses.push(row);
+    save();
+    return { ok: true };
+  }
+  function deleteExpense(id) {
+    state.expenses = state.expenses.filter(function (e) { return e.id !== id; });
+    save();
+  }
+  function saveCustomer(data, id) {
+    const name = String(data.name || "").trim();
+    if (!name) return { ok: false, error: "Enter a customer name." };
+    const phone = String(data.phone || "").trim().slice(0, 20);
+    if (id) {
+      const c = customerById(id);
+      if (!c) return { ok: false, error: "Customer not found." };
+      c.name = name.slice(0, 80); c.phone = phone; save();
+      return { ok: true, customer: c };
+    }
+    const c = { id: uid(), name: name.slice(0, 80), phone: phone, createdAt: new Date().toISOString() };
+    state.customers.push(c);
+    save();
+    return { ok: true, customer: c };
+  }
+  function deleteCustomer(id) {
+    state.customers = state.customers.filter(function (c) { return c.id !== id; });
+    state.entries = state.entries.filter(function (e) { return e.customerId !== id; });
+    save();
+  }
+  function addEntry(data) {
+    const amount = num(data.amount);
+    if (amount === null || amount <= 0) return { ok: false, error: "Enter an amount greater than zero." };
+    if (!customerById(data.customerId)) return { ok: false, error: "Customer not found." };
+    if (!isDate(data.date)) return { ok: false, error: "Choose a date." };
+    if (data.type !== "udhaar" && data.type !== "payment") return { ok: false, error: "Unknown entry." };
+    const row = {
+      id: uid(), customerId: data.customerId, type: data.type, amount: roundMoney(amount),
+      note: String(data.note || "").slice(0, 200), date: data.date, createdAt: new Date().toISOString()
+    };
+    state.entries.push(row);
+    save();
+    return { ok: true, entry: row, balance: balanceOf(data.customerId) };
+  }
+  function deleteEntry(id) {
+    state.entries = state.entries.filter(function (e) { return e.id !== id; });
+    save();
+  }
+
+  const TOOLS = [
+    { name: "record_sale", description: "Record a sale and reduce stock. Use only when the item name and quantity are clear. Omit selling_price to use the saved price.", parameters: { type: "object", properties: { item_name: { type: "string" }, quantity: { type: "number" }, selling_price: { type: "number" } }, required: ["item_name", "quantity"] } },
+    { name: "add_stock", description: "Restock an existing item or create a new one. For a new item, unit, cost_price and selling_price are required. If they are missing, the tool asks instead of guessing.", parameters: { type: "object", properties: { item_name: { type: "string" }, quantity: { type: "number" }, unit: { type: "string", enum: ["kg", "gram", "piece"] }, cost_price: { type: "number" }, selling_price: { type: "number" }, alert_limit: { type: "number" } }, required: ["item_name", "quantity"] } },
+    { name: "add_udhaar", description: "Record credit given to a customer. Creates the customer only when the name is clear and new.", parameters: { type: "object", properties: { customer_name: { type: "string" }, amount: { type: "number" }, note: { type: "string" } }, required: ["customer_name", "amount"] } },
+    { name: "receive_payment", description: "Record a payment received from a customer against udhaar.", parameters: { type: "object", properties: { customer_name: { type: "string" }, amount: { type: "number" }, note: { type: "string" } }, required: ["customer_name", "amount"] } },
+    { name: "add_expense", description: "Record a shop expense.", parameters: { type: "object", properties: { category: { type: "string" }, amount: { type: "number" }, note: { type: "string" }, date: { type: "string" } }, required: ["category", "amount"] } },
+    { name: "query_business", description: "Read real sales, profit, stock, low stock, expenses, or udhaar. Never guess numbers; call this.", parameters: { type: "object", properties: { topic: { type: "string", enum: ["summary", "profit", "sales", "stock", "low_stock", "udhaar", "expenses"] }, period: { type: "string", enum: ["today", "week", "month", "all"] }, name: { type: "string" } }, required: ["topic"] } }
+  ];
+
+  function toolRecordSale(args) {
+    const name = String(args.item_name || "").trim();
+    const quantity = num(args.quantity);
+    if (!name) return { ok: false, need_clarification: true, ask: "Which item?" };
+    if (quantity === null || quantity <= 0) return { ok: false, need_clarification: true, ask: "What quantity?" };
+    const found = matchNamed(state.items, name);
+    if (found.status === "none" || found.status === "missing") return { ok: false, error: "No matching item.", known_items: state.items.map(function (i) { return i.name; }) };
+    if (found.status === "many") return { ok: false, need_clarification: true, options: found.items.map(function (i) { return { name: i.name, stock: i.quantity, unit: i.unit }; }) };
+    const item = found.item;
+    const price = args.selling_price == null || args.selling_price === "" ? item.sellingPrice : num(args.selling_price);
+    if (price === null || price < 0) return { ok: false, need_clarification: true, ask: "What selling price per unit?" };
+    const res = applySale({ itemId: item.id, quantity: quantity, sellingPrice: price }, null);
+    if (!res.ok) return res;
+    return { ok: true, item: item.name, quantity: res.sale.quantity, unit: res.sale.unit, total: res.sale.total, profit: res.sale.profit, stock_left: itemById(item.id).quantity };
+  }
+  function toolAddStock(args) {
+    const name = String(args.item_name || "").trim();
+    const quantity = num(args.quantity);
+    if (!name) return { ok: false, need_clarification: true, ask: "Which item?" };
+    if (quantity === null || quantity <= 0) return { ok: false, need_clarification: true, ask: "How much to add?" };
+    const found = matchNamed(state.items, name);
+    if (found.status === "many") return { ok: false, need_clarification: true, options: found.items.map(function (i) { return i.name; }) };
+    if (found.status === "one") {
+      const res = restockItem(found.item.id, quantity);
+      if (!res.ok) return res;
+      return { ok: true, action: "restocked", item: res.item.name, added: roundQty(quantity), stock: res.item.quantity, unit: res.item.unit };
+    }
+    const unit = String(args.unit || "").toLowerCase();
+    const cost = num(args.cost_price);
+    const sell = num(args.selling_price);
+    if (UNITS.indexOf(unit) < 0 || cost === null || sell === null) {
+      return { ok: false, need_clarification: true, ask: "New item. What unit (kg, gram, or piece), cost price, and selling price?" };
+    }
+    const res = upsertItem({ name: name, unit: unit, quantity: quantity, costPrice: cost, sellingPrice: sell, alertLimit: num(args.alert_limit) || 0 }, null);
+    if (!res.ok) return res;
+    return { ok: true, action: "created", item: res.item.name, stock: res.item.quantity, unit: res.item.unit };
+  }
+  function toolParty(args, type) {
+    const name = String(args.customer_name || "").trim();
+    const amount = num(args.amount);
+    if (!name) return { ok: false, need_clarification: true, ask: "Which customer?" };
+    if (amount === null || amount <= 0) return { ok: false, need_clarification: true, ask: "What amount?" };
+    let found = matchNamed(state.customers, name);
+    if (found.status === "many") return { ok: false, need_clarification: true, options: found.items.map(function (c) { return c.name; }) };
+    let customer = found.status === "one" ? found.item : null;
+    if (!customer) {
+      if (found.status === "none" && type === "payment") return { ok: false, error: "No customer with that name." };
+      if (type === "payment") return { ok: false, need_clarification: true, ask: "Which customer paid?" };
+      const made = saveCustomer({ name: name, phone: "" }, null);
+      if (!made.ok) return made;
+      customer = made.customer;
+    }
+    const res = addEntry({ customerId: customer.id, type: type, amount: amount, note: args.note || "", date: today() });
+    if (!res.ok) return res;
+    return { ok: true, customer: customer.name, type: type, amount: res.entry.amount, balance: res.balance };
+  }
+  function toolExpense(args) {
+    const amount = num(args.amount);
+    const category = String(args.category || "").trim();
+    if (!category) return { ok: false, need_clarification: true, ask: "Which expense category?" };
+    if (amount === null || amount <= 0) return { ok: false, need_clarification: true, ask: "What amount?" };
+    const date = isDate(args.date) ? args.date : today();
+    return saveExpense({ category: category, amount: amount, note: args.note || "", date: date, custom: category }, null);
+  }
+  function toolQuery(args) {
+    const topic = String(args.topic || "summary");
+    const period = ["today", "week", "month", "all"].indexOf(args.period) >= 0 ? args.period : "today";
+    const m = metrics(period);
+    if (topic === "stock") {
+      if (args.name) {
+        const found = matchNamed(state.items, args.name);
+        if (found.status !== "one") return found.status === "many" ? { ok: false, need_clarification: true, options: found.items.map(function (i) { return i.name; }) } : { ok: false, error: "Item not found." };
+        const i = found.item;
+        return { ok: true, name: i.name, quantity: i.quantity, unit: i.unit, cost_price: i.costPrice, selling_price: i.sellingPrice, stock_value: roundMoney(i.quantity * i.costPrice) };
+      }
+      return { ok: true, items: state.items.slice(0, 40).map(function (i) { return { name: i.name, quantity: i.quantity, unit: i.unit, stock_value: roundMoney(i.quantity * i.costPrice) }; }) };
+    }
+    if (topic === "low_stock") {
+      return { ok: true, items: lowStock().map(function (i) { return { name: i.name, quantity: i.quantity, unit: i.unit, alert_limit: i.alertLimit }; }) };
+    }
+    if (topic === "udhaar") {
+      if (args.name) {
+        const found = matchNamed(state.customers, args.name);
+        if (found.status !== "one") return found.status === "many" ? { ok: false, need_clarification: true, options: found.items.map(function (c) { return c.name; }) } : { ok: false, error: "Customer not found." };
+        return { ok: true, customer: found.item.name, balance: balanceOf(found.item.id) };
+      }
+      return {
+        ok: true,
+        pending_total: pendingTotal(),
+        customers: state.customers.map(function (c) { return { name: c.name, balance: balanceOf(c.id) }; }).filter(function (c) { return c.balance !== 0; }).slice(0, 20)
+      };
+    }
+    if (topic === "expenses") {
+      const by = {};
+      m.expenses.forEach(function (e) { by[e.category] = roundMoney((by[e.category] || 0) + Number(e.amount)); });
+      return { ok: true, period: period, total: m.exp, by_category: by };
+    }
+    return { ok: true, period: period, total_sales: m.totalSales, gross_profit: m.gross, expenses: m.exp, net: m.net, sale_count: m.sales.length };
+  }
+  function execTool(name, args) {
+    try {
+      args = args || {};
+      if (name === "record_sale") return toolRecordSale(args);
+      if (name === "add_stock") return toolAddStock(args);
+      if (name === "add_udhaar") return toolParty(args, "udhaar");
+      if (name === "receive_payment") return toolParty(args, "payment");
+      if (name === "add_expense") return toolExpense(args);
+      if (name === "query_business") return toolQuery(args);
+      return { ok: false, error: "Unknown action" };
+    } catch (e) {
+      return { ok: false, error: e.message || "Failed" };
+    }
+  }
+  function parseArgs(a) {
+    if (a && typeof a === "object") return a;
+    if (typeof a === "string") { try { return JSON.parse(a); } catch (e) { return {}; } }
+    return {};
+  }
+  function systemPrompt() {
+    const voice = state.settings.voice === "ur-PK" ? "Urdu using Urdu script" : "Hindi using Devanagari script";
+    const items = state.items.map(function (i) { return i.name + " (" + i.unit + ")"; }).slice(0, 80).join(", ") || "(none)";
+    const customers = state.customers.map(function (c) { return c.name; }).slice(0, 80).join(", ") || "(none)";
+    return [
+      "You are the shop assistant for " + state.shopName + ", a masala shop in Pakistan.",
+      "The shopkeeper speaks Hindi or Urdu. Reply only in spoken " + voice + ". Use 1 or 2 short sentences suitable for text-to-speech.",
+      "Today is " + todayLong() + ". Currency is Pakistani rupees.",
+      "Known items: " + items + ".",
+      "Known customers: " + customers + ".",
+      "Use tools for every number and every change. Never invent stock, prices, profit, or balances.",
+      "If an item, customer, or amount is missing or could match more than one record, ask a short question. Do not guess.",
+      "When a tool returns need_clarification or an error, explain it simply and ask for the missing piece.",
+      "Do not mention tools, APIs, or JSON."
+    ].join("\n");
+  }
+  function toOpenAI(pack) {
+    const out = [{ role: "system", content: pack.system }];
+    pack.log.forEach(function (e) {
+      if (e.role === "user") out.push({ role: "user", content: e.text });
+      else if (e.role === "assistant") {
+        const msg = { role: "assistant", content: e.text || null };
+        if (e.toolCalls && e.toolCalls.length) {
+          msg.tool_calls = e.toolCalls.map(function (tc) {
+            return { id: tc.id, type: "function", function: { name: tc.name, arguments: JSON.stringify(tc.args || {}) } };
+          });
+        }
+        out.push(msg);
+      } else if (e.role === "tool") {
+        out.push({ role: "tool", tool_call_id: e.id, content: JSON.stringify(e.result) });
+      }
+    });
+    return out;
+  }
+  function toGemini(log) {
+    const contents = [];
+    log.forEach(function (e) {
+      if (e.role === "user") contents.push({ role: "user", parts: [{ text: e.text }] });
+      else if (e.role === "assistant") {
+        const parts = [];
+        if (e.text) parts.push({ text: e.text });
+        (e.toolCalls || []).forEach(function (tc) { parts.push({ functionCall: { name: tc.name, args: tc.args || {} } }); });
+        if (parts.length) contents.push({ role: "model", parts: parts });
+      } else if (e.role === "tool") {
+        contents.push({ role: "user", parts: [{ functionResponse: { name: e.name, response: e.result } }] });
+      }
+    });
+    return contents;
+  }
+  async function readApi(res) {
+    const text = await res.text();
+    let data;
+    try { data = text ? JSON.parse(text) : {}; }
+    catch (e) { data = { error: { message: text.slice(0, 400) || ("HTTP " + res.status) } }; }
+    if (!res.ok) {
+      const msg = (data.error && data.error.message) || data.message || (typeof data.error === "string" ? data.error : "") || ("HTTP " + res.status);
+      throw new Error(typeof msg === "string" ? msg : "Request failed");
+    }
+    return data;
+  }
+  async function postJSON(url, headers, body) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, 45000);
+    try {
+      let res;
+      if (location.protocol !== "file:") {
+        res = await fetch("/api/ai", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ url: url, headers: headers, body: body }),
+          signal: ctrl.signal
+        });
+        if (res.status === 400) {
+          const probe = await res.clone().json().catch(function () { return null; });
+          if (probe && probe.direct) {
+            res = await fetch(url, { method: "POST", headers: headers, body: JSON.stringify(body), signal: ctrl.signal });
+          }
+        } else if (res.status === 404) {
+          res = await fetch(url, { method: "POST", headers: headers, body: JSON.stringify(body), signal: ctrl.signal });
+        }
+      } else {
+        res = await fetch(url, { method: "POST", headers: headers, body: JSON.stringify(body), signal: ctrl.signal });
+      }
+      try {
+        return await readApi(res);
+      } catch (err) {
+        const msg = String(err.message || "");
+        if (/temperature|unsupported parameter|max_tokens/i.test(msg) && body && (body.temperature != null)) {
+          const clone = Object.assign({}, body);
+          delete clone.temperature;
+          return postJSON(url, headers, clone);
+        }
+        throw err;
+      }
+    } catch (e) {
+      if (e.name === "AbortError") throw new Error("The request timed out.");
+      if (/Failed to fetch|NetworkError/i.test(String(e.message || e))) throw new Error("Could not reach the provider. Check the key, model, and connection.");
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  function parseOpenAI(data) {
+    if (data.error) throw new Error(data.error.message || "Request failed");
+    const msg = (data.choices && data.choices[0] && data.choices[0].message) || {};
+    const raw = msg.tool_calls || (msg.function_call ? [{ id: uid(), function: msg.function_call }] : []);
+    const toolCalls = raw.map(function (tc) {
+      return { id: tc.id || uid(), name: tc.function.name, args: parseArgs(tc.function.arguments) };
+    });
+    return { text: typeof msg.content === "string" ? msg.content : "", toolCalls: toolCalls };
+  }
+  function parseGemini(data) {
+    if (data.error) throw new Error(data.error.message || "Request failed");
+    const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+    let text = "";
+    const toolCalls = [];
+    parts.forEach(function (p) {
+      if (p.text) text += p.text;
+      if (p.functionCall) toolCalls.push({ id: uid(), name: p.functionCall.name, args: p.functionCall.args || {} });
+    });
+    return { text: text, toolCalls: toolCalls };
+  }
+  async function llm(pack, tools) {
+    const s = state.settings;
+    const key = (s.apiKey || "").trim();
+    if (!key) throw new Error("Add your API key in Settings");
+    const model = (s.model || "").trim();
+    if (!model) throw new Error("Add a model name in Settings");
+    if (s.provider === "gemini") {
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+      const body = {
+        systemInstruction: { parts: [{ text: pack.system }] },
+        contents: toGemini(pack.log),
+        generationConfig: { temperature: 0.3 }
+      };
+      if (tools) body.tools = [{ functionDeclarations: tools }];
+      const data = await postJSON(url, { "content-type": "application/json", "x-goog-api-key": key }, body);
+      return parseGemini(data);
+    }
+    const bases = {
+      openai: "https://api.openai.com/v1",
+      openrouter: "https://openrouter.ai/api/v1",
+      grok: "https://api.x.ai/v1",
+      custom: String(s.baseUrl || "").trim().replace(/\/$/, "")
+    };
+    const base = bases[s.provider];
+    if (!base) throw new Error("Add a base URL in Settings");
+    const headers = { "content-type": "application/json", authorization: "Bearer " + key };
+    if (s.provider === "openrouter") {
+      headers["HTTP-Referer"] = location.origin;
+      headers["X-Title"] = state.shopName || "Masala Dukaan";
+    }
+    const body = { model: model, temperature: 0.3, messages: toOpenAI(pack) };
+    if (tools) {
+      body.tools = tools.map(function (t) {
+        return { type: "function", function: { name: t.name, description: t.description, parameters: t.parameters } };
+      });
+    }
+    const data = await postJSON(base + "/chat/completions", headers, body);
+    return parseOpenAI(data);
+  }
+
+  function fallbackReply() {
+    return state.settings.voice === "ur-PK"
+      ? "معاف کیجیے، میں سمجھ نہیں پایا۔ براہ کرم دوہرائیں۔"
+      : "माफ़ कीजिए, मैं समझ नहीं पाया। कृपया दोहराइए।";
+  }
+  function stripForSpeech(text) {
+    return String(text || "").replace(/[*_`#]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function speak(text) {
+    return new Promise(function (resolve) {
+      if (!window.speechSynthesis) { resolve(); return; }
+      const utter = new SpeechSynthesisUtterance(stripForSpeech(text));
+      const lang = state.settings.voice || "hi-IN";
+      utter.lang = lang;
+      const voices = window.speechSynthesis.getVoices();
+      const prefix = lang.slice(0, 2).toLowerCase();
+      const voice = voices.find(function (v) { return v.lang.toLowerCase().startsWith(prefix); });
+      if (voice) utter.voice = voice;
+      utter.onend = function () { resolve(); };
+      utter.onerror = function () { resolve(); };
+      window.speechSynthesis.cancel();
+      setTimeout(function () {
+        setCallStatus("Speaking");
+        window.speechSynthesis.speak(utter);
+      }, 60);
+    });
+  }
+  function stopRec() { try { if (rec) rec.abort(); } catch (e) {} }
+  function startRec() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const errEl = document.getElementById("mic-error");
+    if (!SR) {
+      ui.call.micError = "Speech recognition is not available in this browser. Type below.";
+      if (errEl) errEl.textContent = ui.call.micError;
+      setCallStatus("Listening");
+      return;
+    }
+    stopRec();
+    rec = new SR();
+    rec.lang = state.settings.voice || "hi-IN";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.onresult = function (ev) {
+      let interim = "", finalText = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const t = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) finalText += t;
+        else interim += t;
+      }
+      const node = document.getElementById("interim");
+      if (node) node.textContent = interim;
+      if (finalText.trim()) handleUtterance(finalText.trim());
+    };
+    rec.onerror = function (ev) {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+        const el = document.getElementById("mic-error");
+        if (el) el.textContent = "Microphone blocked. Allow the mic, or type below.";
+      }
+    };
+    rec.onend = function () {
+      if (ui.call.active && !ui.call.busy && screen() === "agent") {
+        try { rec.start(); } catch (e) {}
+      }
+    };
+    try {
+      rec.start();
+      setCallStatus("Listening");
+      const wrap = document.querySelector(".mic-wrap");
+      if (wrap) wrap.classList.add("is-live");
+    } catch (e) {
+      if (errEl) errEl.textContent = "Could not start the microphone. Type below.";
+    }
+  }
+  function setCallStatus(status) {
+    ui.call.status = status;
+    const el = document.getElementById("call-status");
+    if (el) el.textContent = status;
+    const wrap = document.querySelector(".mic-wrap");
+    if (wrap) wrap.classList.toggle("is-live", status === "Listening" && ui.call.active && !ui.call.busy);
+  }
+  function appendLine(role, text) {
+    ui.call.lines.push({ role: role, text: text });
+    const box = document.getElementById("transcript");
+    if (!box) return;
+    const div = document.createElement("div");
+    div.className = "bubble " + (role === "user" ? "user" : "agent");
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+  async function handleUtterance(text) {
+    if (!ui.call.active || ui.call.busy) return;
+    if (!(state.settings.apiKey || "").trim()) return;
+    ui.call.busy = true;
+    stopRec();
+    const interim = document.getElementById("interim");
+    if (interim) interim.textContent = "";
+    appendLine("user", text);
+    ui.call.log.push({ role: "user", text: text });
+    setCallStatus("Working");
+    try {
+      let reply = "";
+      for (let step = 0; step < 4; step++) {
+        const res = await llm({ system: systemPrompt(), log: ui.call.log }, TOOLS);
+        if (res.toolCalls.length) {
+          ui.call.log.push({ role: "assistant", text: res.text || "", toolCalls: res.toolCalls });
+          for (let i = 0; i < res.toolCalls.length; i++) {
+            const tc = res.toolCalls[i];
+            const result = execTool(tc.name, tc.args);
+            ui.call.log.push({ role: "tool", id: tc.id, name: tc.name, result: result });
+          }
+          continue;
+        }
+        reply = (res.text || "").trim();
+        break;
+      }
+      if (!reply) reply = fallbackReply();
+      ui.call.log.push({ role: "assistant", text: reply });
+      appendLine("agent", reply);
+      setCallStatus("Speaking");
+      await speak(reply);
+    } catch (err) {
+      appendLine("agent", err.message || "Something went wrong.");
+    } finally {
+      ui.call.busy = false;
+      if (ui.call.active && screen() === "agent") startRec();
+    }
+  }
+  function stopCallEngine() {
+    ui.call.active = false;
+    ui.call.busy = false;
+    stopRec();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  }
+
+  function chartSeries(period) {
+    if (period === "today") {
+      const t = today();
+      const buckets = new Array(24).fill(0);
+      state.sales.forEach(function (s) {
+        if (s.date !== t) return;
+        const h = new Date(s.createdAt).getHours();
+        if (h >= 0 && h < 24) buckets[h] += saleTotal(s);
+      });
+      const series = [];
+      buckets.forEach(function (v, h) {
+        if (v > 0) {
+          const hr = h % 12 || 12;
+          series.push({ label: hr + (h < 12 ? "a" : "p"), value: roundMoney(v) });
+        }
+      });
+      return series;
+    }
+    if (period === "week") {
+      const start = isoDate(startOfWeek(new Date()));
+      return Array.from({ length: 7 }, function (_, i) {
+        const iso = addDays(start, i);
+        const p = iso.split("-").map(Number);
+        const label = new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-GB", { weekday: "short" });
+        return { label: label, value: sumRange(iso, iso).sales };
+      });
+    }
+    const now = new Date();
+    const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    return Array.from({ length: days }, function (_, i) {
+      const iso = isoDate(new Date(now.getFullYear(), now.getMonth(), i + 1));
+      return { label: String(i + 1), value: sumRange(iso, iso).sales };
+    });
+  }
+  function chartPoints(period) {
+    if (period === "today") {
+      const sales = new Array(24).fill(0);
+      const profit = new Array(24).fill(0);
+      const t = today();
+      state.sales.forEach(function (s) {
+        if (s.date !== t) return;
+        const h = new Date(s.createdAt).getHours();
+        if (h >= 0 && h < 24) {
+          sales[h] += saleTotal(s);
+          profit[h] += saleProfit(s);
+        }
+      });
+      let from = 8;
+      let to = 20;
+      for (let h = 0; h < 24; h++) {
+        if (sales[h] || profit[h]) {
+          if (h < from) from = h;
+          if (h > to) to = h;
+        }
+      }
+      const pts = [];
+      for (let h = from; h <= to; h++) {
+        const hr = h % 12 || 12;
+        pts.push({ label: hr + (h < 12 ? "a" : "p"), sales: roundMoney(sales[h]), profit: roundMoney(profit[h]) });
+      }
+      return pts;
+    }
+    if (period === "week") {
+      const start = isoDate(startOfWeek(new Date()));
+      return Array.from({ length: 7 }, function (_, i) {
+        const iso = addDays(start, i);
+        const rec = sumRange(iso, iso);
+        const p = iso.split("-").map(Number);
+        const label = new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-GB", { weekday: "short" });
+        return { label: label.slice(0, 3), sales: rec.sales, profit: rec.gross };
+      });
+    }
+    const now = new Date();
+    const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    return Array.from({ length: days }, function (_, i) {
+      const iso = isoDate(new Date(now.getFullYear(), now.getMonth(), i + 1));
+      const rec = sumRange(iso, iso);
+      return { label: String(i + 1), sales: rec.sales, profit: rec.gross };
+    });
+  }
+  function previousTotals(period) {
+    const now = new Date();
+    if (period === "today") {
+      const y = addDays(today(), -1);
+      return sumRange(y, y);
+    }
+    if (period === "week") {
+      const start = addDays(isoDate(startOfWeek(now)), -7);
+      return sumRange(start, addDays(start, 6));
+    }
+    const start = isoDate(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+    const end = isoDate(new Date(now.getFullYear(), now.getMonth(), 0));
+    return sumRange(start, end);
+  }
+  function compareLabel(period) {
+    if (period === "today") return "vs yesterday";
+    if (period === "week") return "vs last week";
+    return "vs last month";
+  }
+  function deltaInfo(cur, prev) {
+    const a = Number(cur) || 0;
+    const b = Number(prev) || 0;
+    if (!a && !b) return { text: "0%", dir: "flat" };
+    if (!b) return { text: "New", dir: a > 0 ? "up" : a < 0 ? "down" : "flat" };
+    const pct = Math.round(((a - b) / Math.abs(b)) * 100);
+    if (!pct) return { text: "0%", dir: "flat" };
+    return { text: (pct > 0 ? "+" : "") + pct + "%", dir: pct > 0 ? "up" : "down" };
+  }
+  function deltaBadge(cur, prev, invert) {
+    const d = deltaInfo(cur, prev);
+    let dir = d.dir;
+    if (invert && dir === "up") dir = "down";
+    else if (invert && dir === "down") dir = "up";
+    return '<span class="delta ' + dir + '">' + esc(d.text) + "</span>";
+  }
+  function smoothPath(pts) {
+    if (!pts.length) return "";
+    let d = "M " + pts[0].x.toFixed(2) + " " + pts[0].y.toFixed(2);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      const mx = (a.x + b.x) / 2;
+      d += " C " + mx.toFixed(2) + " " + a.y.toFixed(2) + ", " + mx.toFixed(2) + " " + b.y.toFixed(2) + ", " + b.x.toFixed(2) + " " + b.y.toFixed(2);
+    }
+    return d;
+  }
+  function analyticsChart(points) {
+    const has = points.some(function (p) { return p.sales || p.profit; });
+    if (!has) return emptyState("chart", "No sales in this period", "");
+    let min = 0;
+    let max = 0;
+    points.forEach(function (p) {
+      max = Math.max(max, p.sales, p.profit);
+      min = Math.min(min, p.profit);
+    });
+    if (max === min) max = min + 1;
+    const n = points.length;
+    function mapX(i) { return n === 1 ? 50 : (i / (n - 1)) * 100; }
+    function mapY(v) { return 8 + (1 - (v - min) / (max - min)) * 84; }
+    const salesPts = points.map(function (p, i) { return { x: mapX(i), y: mapY(p.sales) }; });
+    const profitPts = points.map(function (p, i) { return { x: mapX(i), y: mapY(p.profit) }; });
+    const salesLine = smoothPath(salesPts);
+    const zero = mapY(0);
+    const area = salesLine + " L " + salesPts[salesPts.length - 1].x.toFixed(2) + " " + zero.toFixed(2) + " L " + salesPts[0].x.toFixed(2) + " " + zero.toFixed(2) + " Z";
+    const shown = [];
+    points.forEach(function (p, i) {
+      const step = n > 16 ? Math.ceil((n - 1) / 4) : 2;
+      const show = n <= 7 || i === 0 || i === n - 1 || i % step === 0;
+      if (show) shown.push(p.label);
+    });
+    const zeroLine = min < 0 ? '<line x1="0" y1="' + zero.toFixed(2) + '" x2="100" y2="' + zero.toFixed(2) + '" stroke="#E4E8EF" stroke-width="1" vector-effect="non-scaling-stroke"></line>' : "";
+    return '<div class="chart-box"><svg class="analytics-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Sales and profit trend"><defs><linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1B2A4A" stop-opacity="0.2"/><stop offset="100%" stop-color="#1B2A4A" stop-opacity="0"/></linearGradient></defs>' +
+      zeroLine +
+      '<path class="chart-area" d="' + area + '" fill="url(#salesFill)"></path>' +
+      '<path class="chart-profit" pathLength="1" d="' + smoothPath(profitPts) + '"></path>' +
+      '<path class="chart-line" pathLength="1" d="' + salesLine + '"></path></svg>' +
+      '<div class="chart-labels">' + shown.map(function (l) { return "<span>" + esc(l) + "</span>"; }).join("") + "</div>" +
+      '<div class="legend"><span><i class="swatch navy"></i>Sales</span><span><i class="swatch amber"></i>Profit</span></div></div>';
+  }
+  function meterRow(label, value, max, cls) {
+    const pct = max ? Math.max(0, Math.min(1, Math.abs(Number(value) || 0) / max)) : 0;
+    return '<div class="meter"><div class="meter-top"><span>' + esc(label) + '</span><span class="num">' + esc(formatRs(value)) + '</span></div><div class="meter-track"><span class="meter-fill ' + cls + '" style="--p:' + pct.toFixed(3) + '"></span></div></div>';
+  }
+  function topSellers(period) {
+    const map = new Map();
+    metrics(period).sales.forEach(function (s) {
+      const cur = map.get(s.itemId || s.itemName) || { name: s.itemName, qty: 0, unit: s.unit, profit: 0 };
+      cur.qty = roundQty(cur.qty + Number(s.quantity));
+      cur.profit = roundMoney(cur.profit + saleProfit(s));
+      map.set(s.itemId || s.itemName, cur);
+    });
+    return Array.from(map.values()).sort(function (a, b) { return b.qty - a.qty; }).slice(0, 5);
+  }
+  function reportRows() {
+    if (ui.reportMode === "daily") {
+      const ym = ui.reportMonth;
+      const p = ym.split("-").map(Number);
+      const days = new Date(p[0], p[1], 0).getDate();
+      const rows = [];
+      for (let d = 1; d <= days; d++) {
+        const iso = ym + "-" + String(d).padStart(2, "0");
+        const rec = sumRange(iso, iso);
+        if (rec.sales || rec.gross || rec.expenses) rows.push(Object.assign({ label: prettyDate(iso) }, rec));
+      }
+      return rows;
+    }
+    if (ui.reportMode === "weekly") {
+      const start = startOfWeek(new Date());
+      const rows = [];
+      for (let i = 7; i >= 0; i--) {
+        const s = new Date(start);
+        s.setDate(s.getDate() - i * 7);
+        const iso = isoDate(s);
+        const rec = sumRange(iso, addDays(iso, 6));
+        if (rec.sales || rec.gross || rec.expenses) rows.push(Object.assign({ label: prettyDate(iso) + " – " + prettyDate(addDays(iso, 6)) }, rec));
+      }
+      return rows;
+    }
+    const rows = [];
+    const now = new Date();
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const ym = isoDate(d).slice(0, 7);
+      const end = isoDate(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+      const rec = sumRange(ym + "-01", end);
+      if (rec.sales || rec.gross || rec.expenses || i === 0) rows.push(Object.assign({ label: monthLabel(ym) }, rec));
+    }
+    return rows.filter(function (r, idx, arr) { return r.sales || r.gross || r.expenses || idx === arr.length - 1; });
+  }
+
+  function emptyState(icon, text, button) {
+    return '<div class="empty">' + svg(icon, 28) + "<p>" + esc(text) + "</p>" + (button || "") + "</div>";
+  }
+  function renderSidebar() {
+    const cur = screen();
+    const items = [
+      ["dashboard", "Dashboard", "dashboard"],
+      ["sales", "Sales", "sales"],
+      ["stock", "Stock", "stock"],
+      ["khata", "Khata", "khata"],
+      ["expenses", "Expenses", "expense"],
+      ["reports", "Reports", "chart"],
+      ["agent", "Agent Call", "mic"],
+      ["settings", "Settings", "gear"]
+    ];
+    document.getElementById("sidebar").innerHTML =
+      '<div class="brand"><div class="logo">' + svg("store", 20) + '</div><div><div class="brand-name" data-shopname>' + esc(state.shopName) + '</div><div class="muted tiny">Shop book</div></div></div>' +
+      '<nav class="side-nav">' + items.map(function (it) {
+        const on = cur === it[0] || (it[0] === "khata" && cur === "customer");
+        return '<button type="button" class="side-link' + (on ? " on" : "") + '" data-act="nav" data-screen="' + it[0] + '">' + svg(it[2], 18) + esc(it[1]) + "</button>";
+      }).join("") + "</nav>";
+  }
+  function screenTitle(cur) {
+    if (cur === "dashboard") return state.shopName;
+    if (cur === "customer") return (customerById(ui.customerId) || {}).name || "Customer";
+    return { sales: "Sales", stock: "Stock", khata: "Khata", expenses: "Expenses", reports: "Reports", agent: "Agent Call", settings: "Settings" }[cur] || "Masala Dukaan";
+  }
+  function renderTop() {
+    const cur = screen();
+    const root = cur === "dashboard";
+    const back = root ? "" : '<button type="button" class="round-btn" data-act="back" aria-label="Back">' + svg("back", 20) + "</button>";
+    const gear = root ? '<button type="button" class="round-btn" data-act="nav" data-screen="settings" aria-label="Settings">' + svg("gear", 18) + "</button>" : "";
+    const date = root ? '<div class="date-line">' + esc(todayHeader()) + "</div>" : "";
+    document.getElementById("topbar").innerHTML =
+      '<div class="ios-bar">' + back +
+      '<div class="ios-titles"><div class="shop-name"' + (root ? " data-shopname" : "") + ">" + esc(screenTitle(cur)) + "</div>" + date + "</div>" +
+      '<div class="ios-actions"><button type="button" class="round-btn" id="search-anchor" data-act="open-search" aria-label="Search" aria-expanded="' + (ui.popover === "search" ? "true" : "false") + '">' + svg("search", 18) + "</button>" + gear + "</div></div>";
+  }
+  function renderSub() {
+    const host = document.getElementById("subbar");
+    if (host) host.innerHTML = "";
+  }
+  function renderTabs() {
+    const cur = screen();
+    const moreOn = ui.popover === "more" || ["expenses", "reports", "agent", "settings"].indexOf(cur) >= 0;
+    const tabs = [
+      ["dashboard", "Dashboard", "dashboard", cur === "dashboard"],
+      ["sales", "Sales", "sales", cur === "sales"],
+      ["stock", "Stock", "stock", cur === "stock"],
+      ["khata", "Khata", "khata", cur === "khata" || cur === "customer"],
+      ["more", "More", "more", moreOn]
+    ];
+    document.getElementById("tabbar").innerHTML = tabs.map(function (t) {
+      const act = t[0] === "more" ? "open-more" : "nav";
+      const extra = t[0] === "more" ? "" : ' data-screen="' + t[0] + '"';
+      return '<button type="button" class="tab' + (t[3] ? " on" : "") + '" data-act="' + act + '"' + extra + ">" + svg(t[2], 20) + esc(t[1]) + "</button>";
+    }).join("");
+  }
+  function renderFab() {
+    const fab = document.getElementById("fab");
+    fab.classList.toggle("off", screen() === "agent");
+    fab.innerHTML = svg("mic", 24);
+  }
+  function kpiCard(label, value, kind) {
+    const cls = kind === "net" ? (value < 0 ? "neg" : "pos") : kind === "gross" ? "pos" : "";
+    const shown = ui.animateKpi ? formatRs(0) : formatRs(value);
+    return '<article class="card kpi"><div class="label">' + esc(label) + '</div><div class="value num ' + cls + '" data-count="' + value + '">' + esc(shown) + "</div></article>";
+  }
+  function renderDashboard() {
+    const m = metrics(ui.period);
+    const prev = previousTotals(ui.period);
+    const points = chartPoints(ui.period);
+    const tops = topSellers(ui.period);
+    const topHtml = tops.length
+      ? tops.map(function (t) {
+          return '<div class="rank"><div><div class="rank-name">' + esc(t.name) + '</div><div class="muted">' + esc(fmtQty(t.qty) + " " + t.unit) + '</div></div><div class="num ' + (t.profit < 0 ? "neg" : "pos") + '">' + esc(formatRs(t.profit)) + "</div></div>";
+        }).join("")
+      : '<p class="muted">No sales in this period.</p>';
+    const lows = lowStock();
+    let lowHtml;
+    if (!state.items.length) lowHtml = emptyState("stock", "No items yet", '<button type="button" class="btn btn-primary" data-act="open-add-item">Add your first item</button>');
+    else if (!lows.length) lowHtml = '<p class="muted">Nothing is below its alert limit.</p>';
+    else lowHtml = lows.map(function (i) {
+      return '<button type="button" class="line" data-act="edit-item" data-id="' + esc(i.id) + '"><span class="warn">' + svg("alert", 18) + '<span><span class="line-name">' + esc(i.name) + '</span><span class="muted"> · ' + esc(fmtQty(i.quantity) + " " + i.unit + " left") + "</span></span></span></button>";
+    }).join("");
+    const pending = state.customers.map(function (c) { return { c: c, b: balanceOf(c.id) }; }).filter(function (x) { return x.b > 0; }).sort(function (a, b) { return b.b - a.b; });
+    const udhaarHtml = pending.length
+      ? '<div class="preview-line"><span>Total pending</span><span class="num">' + esc(formatRs(pendingTotal())) + "</span></div>" + pending.slice(0, 3).map(function (x) {
+          return '<button type="button" class="line" data-act="open-customer" data-id="' + esc(x.c.id) + '"><span class="line-name">' + esc(x.c.name) + '</span><span class="num">' + esc(formatRs(x.b)) + "</span></button>";
+        }).join("")
+      : '<p class="muted">No pending udhaar.</p>';
+    const caption = ui.period === "today" ? "Today, by hour" : ui.period === "week" ? "This week" : "This month";
+    const orders = m.sales.length;
+    const avg = orders ? roundMoney(m.totalSales / orders) : 0;
+    let peak = 0;
+    points.forEach(function (p) { if (p.sales > peak) peak = p.sales; });
+    const maxBar = Math.max(m.totalSales, Math.abs(m.gross), m.exp, 1);
+    const shownNet = ui.animateKpi ? formatRs(0) : formatRs(m.net);
+    function statCell(label, value, prevValue, invert) {
+      const shown = ui.animateKpi ? formatRs(0) : formatRs(value);
+      const cls = value < 0 ? "neg" : "";
+      return '<div class="stat"><div class="label">' + esc(label) + '</div><div class="stat-value num ' + cls + '" data-count="' + value + '">' + esc(shown) + "</div>" + deltaBadge(value, prevValue, invert) + "</div>";
+    }
+    return '<div class="stack stagger">' +
+      '<div class="seg" role="tablist">' + ["today", "week", "month"].map(function (p) {
+        const label = p === "today" ? "Today" : p === "week" ? "This Week" : "This Month";
+        return '<button type="button" role="tab" data-act="period" data-p="' + p + '" class="' + (ui.period === p ? "on" : "") + '">' + label + "</button>";
+      }).join("") + "</div>" +
+      '<article class="card hero"><div class="label">Net profit</div><div class="hero-value num ' + (m.net < 0 ? "neg" : "pos") + '" data-count="' + m.net + '">' + esc(shownNet) + '</div><div class="hero-foot">' + deltaBadge(m.net, prev.net, false) + '<span class="muted tiny">' + esc(compareLabel(ui.period)) + "</span></div></article>" +
+      '<article class="card stat-row">' + statCell("Sales", m.totalSales, prev.sales, false) + statCell("Gross", m.gross, prev.gross, false) + statCell("Expenses", m.exp, prev.expenses, true) + "</article>" +
+      '<article class="card"><div class="card-head"><h2>Sales trend</h2><span class="muted tiny">' + esc(caption) + "</span></div>" + analyticsChart(points) +
+        '<div class="mini-metrics"><div><div class="label muted">Bills</div><strong class="num">' + orders + '</strong></div><div><div class="label muted">Avg bill</div><strong class="num">' + esc(formatRs(avg)) + '</strong></div><div><div class="label muted">Peak</div><strong class="num">' + esc(formatRs(peak)) + "</strong></div></div></article>" +
+      '<article class="card"><h2>Breakdown</h2>' + meterRow("Sales", m.totalSales, maxBar, "") + meterRow("Gross profit", m.gross, maxBar, "amber") + meterRow("Expenses", m.exp, maxBar, "red") + "</article>" +
+      '<article class="card"><h2>Top selling items</h2>' + topHtml + "</article>" +
+      '<article class="card"><h2>Low stock</h2>' + lowHtml + "</article>" +
+      '<article class="card"><h2>Pending udhaar</h2>' + udhaarHtml + "</article>" +
+      '<div class="actions"><button type="button" class="btn btn-primary" data-act="open-add-sale">Add Sale</button><button type="button" class="btn btn-secondary" data-act="open-add-expense">Add Expense</button><button type="button" class="btn btn-secondary" data-act="open-add-item">Add Stock</button></div>' +
+      "</div>";
+  }
+  function renderStock() {
+    const q = ui.stockQuery.trim().toLowerCase();
+    const items = state.items.filter(function (i) { return !q || i.name.toLowerCase().includes(q); })
+      .slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    const list = items.length
+      ? items.map(function (i) {
+          return '<article class="card" data-item data-name="' + esc(i.name.toLowerCase()) + '"><div class="rank-name">' + esc(i.name) + '</div><div class="item-meta num">' + esc(fmtQty(i.quantity) + " " + i.unit) + " · stock value " + esc(formatRs(i.quantity * i.costPrice)) + '</div><div class="prices"><span>Cost ' + esc(formatRs(i.costPrice)) + "</span><span>Sell " + esc(formatRs(i.sellingPrice)) + '</span></div><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-act="restock" data-id="' + esc(i.id) + '">Restock</button><button type="button" class="btn btn-secondary btn-sm" data-act="edit-item" data-id="' + esc(i.id) + '">Edit</button><button type="button" class="icon-btn danger" data-act="ask-delete-item" data-id="' + esc(i.id) + '" aria-label="Delete ' + esc(i.name) + '">' + svg("trash", 18) + "</button></div></article>";
+        }).join("")
+      : (state.items.length
+        ? emptyState("search", "No items match your search", "")
+        : emptyState("stock", "No items yet", '<button type="button" class="btn btn-primary" data-act="open-add-item">Add your first item</button>'));
+    return '<div class="stack"><label class="field">Search<input id="q-stock" value="' + esc(ui.stockQuery) + '" placeholder="Search stock" autocomplete="off"></label>' +
+      (state.items.length ? '<button type="button" class="btn btn-primary btn-block" data-act="open-add-item">Add item</button>' : "") + list + "</div>";
+  }
+  function renderSales() {
+    const groups = {};
+    state.sales.slice().sort(function (a, b) { return (b.date + b.createdAt).localeCompare(a.date + a.createdAt); }).forEach(function (s) {
+      (groups[s.date] = groups[s.date] || []).push(s);
+    });
+    const dates = Object.keys(groups).sort().reverse();
+    const list = dates.length ? dates.map(function (d) {
+      const dayTotal = roundMoney(groups[d].reduce(function (a, s) { return a + saleTotal(s); }, 0));
+      return '<div class="group-h"><span>' + esc(prettyDate(d)) + '</span><span class="num">' + esc(formatRs(dayTotal)) + "</span></div>" + groups[d].map(function (s) {
+        return '<article class="card"><div class="rank"><div><div class="rank-name">' + esc(s.itemName) + '</div><div class="muted">' + esc(fmtQty(s.quantity) + " " + s.unit + " · " + fmtTime(s.createdAt)) + '</div></div><div style="text-align:right"><div class="num">' + esc(formatRs(saleTotal(s))) + '</div><div class="num ' + (saleProfit(s) < 0 ? "neg" : "pos") + '">' + esc(formatRs(saleProfit(s))) + '</div></div></div><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-act="edit-sale" data-id="' + esc(s.id) + '">Edit</button><button type="button" class="icon-btn danger" data-act="ask-delete-sale" data-id="' + esc(s.id) + '" aria-label="Delete sale">' + svg("trash", 18) + "</button></div></article>";
+      }).join("");
+    }).join("") : emptyState("sales", "No sales yet", '<button type="button" class="btn btn-primary" data-act="open-add-sale">Record a sale</button>');
+    return '<div class="stack"><button type="button" class="btn btn-primary btn-block" data-act="open-add-sale">New Sale</button>' + list + "</div>";
+  }
+  function renderKhata() {
+    const rows = state.customers.slice().sort(function (a, b) { return balanceOf(b.id) - balanceOf(a.id) || a.name.localeCompare(b.name); });
+    const list = rows.length ? rows.map(function (c) {
+      const b = balanceOf(c.id);
+      const label = b > 0 ? formatRs(b) + " pending" : b < 0 ? formatRs(Math.abs(b)) + " advance" : "Clear";
+      return '<button type="button" class="card line" data-act="open-customer" data-id="' + esc(c.id) + '"><span><span class="line-name">' + esc(c.name) + '</span>' + (c.phone ? '<div class="muted">' + esc(c.phone) + "</div>" : "") + '</span><span class="num">' + esc(label) + "</span></button>";
+    }).join("") : emptyState("khata", "No customers yet", '<button type="button" class="btn btn-primary" data-act="open-add-customer">Add a customer</button>');
+    return '<div class="stack"><button type="button" class="btn btn-primary btn-block" data-act="open-add-customer">Add customer</button>' + list + "</div>";
+  }
+  function renderCustomer() {
+    const c = customerById(ui.customerId);
+    if (!c) return emptyState("khata", "Customer not found", '<button type="button" class="btn btn-primary" data-act="nav" data-screen="khata">Back to Khata</button>');
+    const entries = state.entries.filter(function (e) { return e.customerId === c.id; }).slice().sort(function (a, b) { return (a.date + a.createdAt).localeCompare(b.date + b.createdAt); });
+    let run = 0;
+    const withRun = entries.map(function (e) {
+      run = roundMoney(run + (e.type === "udhaar" ? Number(e.amount) : -Number(e.amount)));
+      return { e: e, run: run };
+    }).reverse();
+    const bal = balanceOf(c.id);
+    const balText = bal > 0 ? formatRs(bal) + " pending" : bal < 0 ? formatRs(Math.abs(bal)) + " advance" : "Clear";
+    const list = withRun.length ? withRun.map(function (row) {
+      const e = row.e;
+      return '<article class="card"><div class="rank"><div><div class="rank-name">' + (e.type === "udhaar" ? "Udhaar given" : "Payment received") + '</div><div class="muted">' + esc(prettyDate(e.date)) + (e.note ? " · " + esc(e.note) : "") + '</div></div><div style="text-align:right"><div class="num ' + (e.type === "payment" ? "pos" : "") + '">' + (e.type === "payment" ? "−" : "+") + esc(formatRs(e.amount).replace("-", "")) + '</div><div class="muted num">Bal ' + esc(formatRs(row.run)) + '</div></div></div><div class="row-actions"><button type="button" class="icon-btn danger" data-act="ask-delete-entry" data-id="' + esc(e.id) + '" aria-label="Delete entry">' + svg("trash", 18) + "</button></div></article>";
+    }).join("") : '<p class="muted">No entries yet.</p>';
+    return '<div class="stack"><article class="card"><div class="muted">Running balance</div><div class="value num" style="font-size:22px;font-weight:700;margin-top:4px">' + esc(balText) + '</div><div class="row-actions"><button type="button" class="btn btn-primary btn-sm" data-act="open-udhaar">Add Udhaar</button><button type="button" class="btn btn-secondary btn-sm" data-act="open-payment">Add Payment</button></div><button type="button" class="btn btn-secondary btn-block" style="margin-top:8px" data-act="whatsapp">' + svg("phone", 18) + ' WhatsApp reminder</button><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-act="edit-customer">Edit</button><button type="button" class="btn btn-secondary btn-sm" data-act="ask-delete-customer">Delete</button></div></article>' + list + "</div>";
+  }
+  function renderExpenses() {
+    const groups = {};
+    state.expenses.slice().sort(function (a, b) { return (b.date + b.createdAt).localeCompare(a.date + a.createdAt); }).forEach(function (e) {
+      (groups[e.date] = groups[e.date] || []).push(e);
+    });
+    const dates = Object.keys(groups).sort().reverse();
+    const list = dates.length ? dates.map(function (d) {
+      const day = roundMoney(groups[d].reduce(function (a, e) { return a + Number(e.amount); }, 0));
+      return '<div class="group-h"><span>' + esc(prettyDate(d)) + '</span><span class="num">' + esc(formatRs(day)) + "</span></div>" + groups[d].map(function (e) {
+        return '<article class="card"><div class="rank"><div><div class="rank-name">' + esc(e.category) + '</div><div class="muted">' + esc(e.note || "No note") + '</div></div><div class="num">' + esc(formatRs(e.amount)) + '</div></div><div class="row-actions"><button type="button" class="btn btn-secondary btn-sm" data-act="edit-expense" data-id="' + esc(e.id) + '">Edit</button><button type="button" class="icon-btn danger" data-act="ask-delete-expense" data-id="' + esc(e.id) + '" aria-label="Delete expense">' + svg("trash", 18) + "</button></div></article>";
+      }).join("");
+    }).join("") : emptyState("expense", "No expenses yet", '<button type="button" class="btn btn-primary" data-act="open-add-expense">Add an expense</button>');
+    return '<div class="stack"><button type="button" class="btn btn-primary btn-block" data-act="open-add-expense">Add expense</button>' + list + "</div>";
+  }
+  function renderReports() {
+    const rows = reportRows();
+    const month = sumRange(today().slice(0, 7) + "-01", isoDate(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)));
+    const table = rows.length
+      ? '<div class="table-wrap"><table><thead><tr><th>Date</th><th class="num">Sales</th><th class="num">Gross profit</th><th class="num">Expenses</th><th class="num">Net</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          return "<tr><td>" + esc(r.label) + '</td><td class="num">' + esc(formatRs(r.sales)) + '</td><td class="num">' + esc(formatRs(r.gross)) + '</td><td class="num">' + esc(formatRs(r.expenses)) + '</td><td class="num ' + (r.net < 0 ? "neg" : "") + '">' + esc(formatRs(r.net)) + "</td></tr>";
+        }).join("") + "</tbody></table></div>"
+      : emptyState("chart", "No sales or expenses in this range", "");
+    const monthNav = ui.reportMode === "daily"
+      ? '<div class="month-row"><button type="button" class="icon-btn" data-act="month" data-delta="-1" aria-label="Previous month">' + svg("chevL") + '</button><strong>' + esc(monthLabel(ui.reportMonth)) + '</strong><button type="button" class="icon-btn" data-act="month" data-delta="1" aria-label="Next month"' + (ui.reportMonth >= today().slice(0, 7) ? " disabled" : "") + ">" + svg("chev") + "</button></div>"
+      : "";
+    return '<div class="stack"><div class="seg">' + [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]].map(function (m) {
+      return '<button type="button" data-act="report-mode" data-mode="' + m[0] + '" class="' + (ui.reportMode === m[0] ? "on" : "") + '">' + m[1] + "</button>";
+    }).join("") + "</div>" +
+      '<article class="card"><div class="muted">Month-end · ' + esc(monthLabel(today().slice(0, 7))) + '</div><div class="kpi-grid" style="margin-top:12px"><div><div class="label muted">Sales</div><div class="num" style="font-weight:700">' + esc(formatRs(month.sales)) + '</div></div><div><div class="label muted">Gross</div><div class="num pos" style="font-weight:700">' + esc(formatRs(month.gross)) + '</div></div><div><div class="label muted">Expenses</div><div class="num" style="font-weight:700">' + esc(formatRs(month.expenses)) + '</div></div><div><div class="label muted">Net</div><div class="num ' + (month.net < 0 ? "neg" : "pos") + '" style="font-weight:700">' + esc(formatRs(month.net)) + "</div></div></div></article>" +
+      '<article class="card">' + monthNav + table + '<button type="button" class="btn btn-secondary btn-block" style="margin-top:12px" data-act="export-report">Export report</button></article></div>';
+  }
+  function renderAgent() {
+    if (!(state.settings.apiKey || "").trim()) {
+      return emptyState("mic", "Add your API key in Settings", '<button type="button" class="btn btn-primary" data-act="nav" data-screen="settings">Open Settings</button>');
+    }
+    const lines = ui.call.lines.map(function (l) {
+      return '<div class="bubble ' + (l.role === "user" ? "user" : "agent") + '">' + esc(l.text) + "</div>";
+    }).join("");
+    return '<div class="call"><div class="mic-wrap' + (ui.call.status === "Listening" && !ui.call.busy ? " is-live" : "") + '"><span class="ring"></span><span class="ring d2"></span><button type="button" class="mic-btn" data-act="retry-mic" aria-label="Microphone">' + svg("mic", 36) + '</button></div><div class="status" id="call-status">' + esc(ui.call.status) + '</div><div class="interim" id="interim"></div><p class="form-error" id="mic-error">' + esc(ui.call.micError || "") + '</p><div class="transcript" id="transcript">' + lines + '</div><form id="type-form" class="type-row" data-act="send-typed"><input id="type-box" placeholder="Or type in Hindi or Urdu" autocomplete="off" enterkeyhint="send"><button class="btn btn-primary" type="submit">Send</button></form><button type="button" class="btn btn-danger btn-block" data-act="end-call">End Call</button></div>';
+  }
+  function renderSettings() {
+    const s = state.settings;
+    const baseHidden = s.provider === "custom" ? "" : " hidden";
+    return '<form id="settings-form" class="stack" autocomplete="off">' +
+      '<article class="card"><label class="field">Shop name<input name="shopName" value="' + esc(state.shopName) + '" maxlength="60"></label></article>' +
+      '<article class="card"><h2>AI provider</h2><label class="field">Provider<select name="provider">' + PROVIDERS.map(function (p) {
+        return '<option value="' + p[0] + '"' + (s.provider === p[0] ? " selected" : "") + ">" + p[1] + "</option>";
+      }).join("") + '</select></label><label class="field">API key<div class="key-row"><input name="apiKey" type="password" value="' + esc(s.apiKey) + '" autocomplete="off" spellcheck="false"><button type="button" class="btn btn-secondary btn-sm" data-act="toggle-key">Show</button></div><span class="help">Stored only on this device. Sent to the provider when you test or call the agent.</span></label><label class="field">Model name<input name="model" value="' + esc(s.model) + '" placeholder="Model name"></label><label class="field" id="base-row"' + baseHidden + '>Base URL<input name="baseUrl" value="' + esc(s.baseUrl) + '" placeholder="https://api.example.com/v1" inputmode="url"></label><button type="button" class="btn btn-secondary btn-block" id="test-btn" data-act="test-connection">Test connection</button><p class="hint" id="test-result"></p></article>' +
+      '<article class="card"><h2>Voice language</h2><label class="field">Agent replies<select name="voice"><option value="hi-IN"' + (s.voice === "hi-IN" ? " selected" : "") + '>Hindi</option><option value="ur-PK"' + (s.voice === "ur-PK" ? " selected" : "") + ">Urdu</option></select></label></article>" +
+      '<article class="card"><h2>Backup</h2><p class="hint">The export file includes your API key. Keep it private.</p><div class="actions"><button type="button" class="btn btn-secondary" data-act="export-data">Export data file</button><button type="button" class="btn btn-secondary" data-act="import-data">Import data file</button></div><input id="import-file" type="file" accept="application/json,.json" hidden></article>' +
+      '<article class="card danger-zone"><h2>Danger zone</h2><p class="hint">Removes items, sales, khata, expenses, and settings from this device.</p><button type="button" class="btn btn-danger btn-block" data-act="ask-clear">Clear all data</button></article></form>';
+  }
+  function renderMain() {
+    const cur = screen();
+    const changed = ui.lastScreen !== cur;
+    ui.lastScreen = cur;
+    const html = {
+      dashboard: renderDashboard, sales: renderSales, stock: renderStock, khata: renderKhata,
+      customer: renderCustomer, expenses: renderExpenses, reports: renderReports, agent: renderAgent, settings: renderSettings
+    }[cur]();
+    document.getElementById("main").innerHTML = '<div class="screen' + (changed ? " enter" : "") + '">' + html + "</div>";
+    if (cur === "stock") {
+      const input = document.getElementById("q-stock");
+      if (input && ui.refocusStock) {
+        const end = input.value.length;
+        input.focus();
+        try { input.setSelectionRange(end, end); } catch (e) {}
+        ui.refocusStock = false;
+      }
+    }
+  }
+  function paint() {
+    renderSidebar();
+    renderTop();
+    renderSub();
+    renderMain();
+    renderTabs();
+    renderFab();
+    if (ui.popover) placePopover();
+    if (ui.animateKpi && screen() === "dashboard") animateNumbers();
+    else ui.animateKpi = false;
+    requestAnimationFrame(function () {
+      document.querySelectorAll(".meter-fill").forEach(function (el) { el.classList.add("go"); });
+    });
+  }
+  function animateNumbers() {
+    ui.animateKpi = false;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll("[data-count]").forEach(function (el) {
+      const target = Number(el.dataset.count);
+      if (reduce || !Number.isFinite(target)) { el.textContent = formatRs(target); return; }
+      const t0 = performance.now();
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / 600);
+        const e = 1 - Math.pow(1 - p, 3);
+        el.textContent = formatRs(target * e);
+        if (p < 1) requestAnimationFrame(frame);
+        else el.textContent = formatRs(target);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  function field(label, inner, help) {
+    return '<label class="field">' + esc(label) + inner + (help ? '<span class="help">' + esc(help) + "</span>" : "") + "</label>";
+  }
+  function chips(target, options, current) {
+    return '<div class="chips" data-target="' + target + '">' + options.map(function (o) {
+      const val = typeof o === "string" ? o : o[0];
+      const label = typeof o === "string" ? o : o[1];
+      return '<button type="button" class="chip' + (val === current ? " on" : "") + '" data-act="chip" data-value="' + esc(val) + '">' + esc(label) + "</button>";
+    }).join("") + '</div><input type="hidden" id="' + target + '" name="' + target + '" value="' + esc(current) + '">';
+  }
+  let sheetToken = 0;
+  let popTimer = 0;
+  function openSheet(type, payload) {
+    closePopover();
+    sheetToken++;
+    ui.sheet = { type: type, payload: payload || {} };
+    const host = document.getElementById("sheets");
+    host.classList.remove("on", "closing");
+    renderSheet();
+    document.body.classList.add("sheet-open");
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (ui.sheet) host.classList.add("on");
+      });
+    });
+    setTimeout(function () {
+      const el = document.querySelector("#sheets input:not([type=hidden]), #sheets select, #sheets textarea");
+      if (el && type !== "confirm") el.focus();
+    }, 280);
+  }
+  function closeSheet() {
+    const host = document.getElementById("sheets");
+    const token = ++sheetToken;
+    const had = !!(ui.sheet || (host && host.innerHTML));
+    ui.sheet = null;
+    ui.confirm = null;
+    if (host) {
+      host.classList.remove("on");
+      if (had) host.classList.add("closing");
+    }
+    document.body.classList.remove("sheet-open");
+    if (!had) return;
+    setTimeout(function () {
+      if (token !== sheetToken || ui.sheet) return;
+      host.classList.remove("closing");
+      host.innerHTML = "";
+    }, 480);
+  }
+  function moreMenuHtml() {
+    const cur = screen();
+    const rows = [
+      ["expenses", "Expenses", "Daily shop costs", "expense"],
+      ["reports", "Reports", "Sales and profit", "chart"],
+      ["agent", "Agent Call", "Voice assistant", "mic"],
+      ["settings", "Settings", "Shop and backup", "gear"]
+    ];
+    return '<div class="more-pop" role="dialog" aria-label="More"><div class="more-kicker">More</div><div class="more-grid">' +
+      rows.map(function (r) {
+        const on = cur === r[0];
+        return '<button type="button" class="more-tile' + (on ? " on" : "") + '" data-act="nav" data-screen="' + r[0] + '"><span class="more-ico">' + svg(r[3], 18) + '</span><span class="more-title">' + r[1] + '</span><span class="more-sub">' + r[2] + "</span></button>";
+      }).join("") + "</div></div>";
+  }
+  function searchMenuHtml() {
+    return '<div class="search-pop" role="dialog" aria-label="Search"><div class="search-field">' + svg("search", 18) +
+      '<input id="global-q" placeholder="Items and customers" autocomplete="off" enterkeyhint="search">' +
+      '<button type="button" class="search-cancel" data-act="close-pop">Cancel</button></div><div id="search-results"></div></div>';
+  }
+  function renderPopover() {
+    const root = document.getElementById("popovers");
+    if (!ui.popover) {
+      root.innerHTML = "";
+      root.classList.remove("on");
+      return;
+    }
+    root.innerHTML = '<div class="pop-back" data-act="close-pop"></div>' + (ui.popover === "search" ? searchMenuHtml() : moreMenuHtml());
+    placePopover();
+    if (ui.popover === "search") renderSearchResults();
+  }
+  function placePopover() {
+    if (ui.popover === "search") {
+      const btn = document.getElementById("search-anchor");
+      const pop = document.querySelector(".search-pop");
+      if (!btn || !pop) return;
+      const r = btn.getBoundingClientRect();
+      const width = Math.min(400, window.innerWidth - 24);
+      let left = r.right - width;
+      if (left < 12) left = 12;
+      if (left + width > window.innerWidth - 12) left = window.innerWidth - 12 - width;
+      pop.style.top = Math.round(r.bottom + 8) + "px";
+      pop.style.left = Math.round(left) + "px";
+      pop.style.width = Math.round(width) + "px";
+      const origin = Math.max(18, Math.min(width - 18, r.left + r.width / 2 - left));
+      pop.style.transformOrigin = Math.round(origin) + "px 0px";
+    } else if (ui.popover === "more") {
+      const tab = document.querySelector('[data-act="open-more"]');
+      const pop = document.querySelector(".more-pop");
+      if (!tab || !pop) return;
+      const r = tab.getBoundingClientRect();
+      pop.style.transformOrigin = Math.round(Math.max(28, r.left + r.width / 2 - 16)) + "px 100%";
+    }
+  }
+  function openPopover(type) {
+    if (ui.sheet) closeSheet();
+    clearTimeout(popTimer);
+    ui.popover = type;
+    document.body.classList.add("pop-open");
+    const root = document.getElementById("popovers");
+    root.classList.remove("on");
+    renderPopover();
+    void root.offsetWidth;
+    root.classList.add("on");
+    const searchBtn = document.getElementById("search-anchor");
+    if (searchBtn) searchBtn.classList.toggle("on", type === "search");
+    renderTabs();
+    if (type === "search") {
+      setTimeout(function () {
+        const input = document.getElementById("global-q");
+        if (input) input.focus();
+      }, 40);
+    }
+  }
+  function closePopover() {
+    const root = document.getElementById("popovers");
+    if (!root) return;
+    if (!ui.popover && !root.innerHTML) {
+      document.body.classList.remove("pop-open");
+      return;
+    }
+    ui.popover = null;
+    root.classList.remove("on");
+    document.body.classList.remove("pop-open");
+    const searchBtn = document.getElementById("search-anchor");
+    if (searchBtn) searchBtn.classList.remove("on");
+    renderTabs();
+    clearTimeout(popTimer);
+    popTimer = setTimeout(function () {
+      if (!ui.popover) root.innerHTML = "";
+    }, 420);
+  }
+  function setSheetError(msg) {
+    const el = document.getElementById("sheet-error");
+    if (el) el.textContent = msg || "";
+  }
+  function renderSheet() {
+    const host = document.getElementById("sheets");
+    if (!ui.sheet) { host.innerHTML = ""; return; }
+    host.innerHTML = '<div class="backdrop" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' + sheetBody() + "</div>";
+  }
+  function sheetBody() {
+    const type = ui.sheet.type;
+    const p = ui.sheet.payload || {};
+    if (type === "more") {
+      const rows = [["expenses", "Expenses", "expense"], ["reports", "Reports", "chart"], ["agent", "Agent Call", "mic"], ["settings", "Settings", "gear"]];
+      return '<div class="sheet-head"><h2>More</h2><button type="button" class="icon-btn" data-act="close-sheet" aria-label="Close">' + svg("close") + "</button></div>" +
+        rows.map(function (r) {
+          return '<button type="button" class="line" data-act="nav" data-screen="' + r[0] + '"><span class="warn" style="color:#1B2A4A">' + svg(r[2], 18) + esc(r[1]) + "</span>" + svg("chev", 18) + "</button>";
+        }).join("");
+    }
+    if (type === "search") {
+      return '<div class="sheet-head"><h2>Search</h2><button type="button" class="icon-btn" data-act="close-sheet" aria-label="Close">' + svg("close") + '</button></div><label class="field">Items and customers<input id="global-q" placeholder="Type a name" autocomplete="off"></label><div id="search-results"></div>';
+    }
+    if (type === "confirm") {
+      const c = ui.confirm;
+      return "<h2>" + esc(c.title) + "</h2><p>" + esc(c.message) + '</p><div class="actions"><button type="button" class="btn btn-secondary" data-act="close-sheet">Cancel</button><button type="button" class="btn ' + (c.danger ? "btn-danger" : "btn-primary") + '" data-act="confirm-yes">' + esc(c.label) + "</button></div>";
+    }
+    if (type === "item") {
+      const item = p.id ? itemById(p.id) : null;
+      return '<form data-act="save-item"><div class="sheet-head"><h2>' + (item ? "Edit item" : "Add item") + '</h2><button type="button" class="icon-btn" data-act="close-sheet" aria-label="Close">' + svg("close") + "</button></div>" +
+        field("Name", '<input name="name" required value="' + esc(item ? item.name : "") + '" maxlength="80">') +
+        '<div class="field">Unit' + chips("unit", UNITS, item ? item.unit : "kg") + "</div>" +
+        field("Quantity", '<input name="quantity" inputmode="decimal" value="' + (item ? esc(item.quantity) : "") + '" required>') +
+        field("Cost price", '<input name="costPrice" inputmode="decimal" value="' + (item ? esc(item.costPrice) : "") + '" required>') +
+        field("Selling price", '<input name="sellingPrice" inputmode="decimal" value="' + (item ? esc(item.sellingPrice) : "") + '" required>') +
+        field("Low-stock alert limit", '<input name="alertLimit" inputmode="decimal" value="' + (item ? esc(item.alertLimit) : "0") + '">', "Warn when quantity is below this.") +
+        '<p class="form-error" id="sheet-error"></p><button class="btn btn-primary btn-block" type="submit">Save item</button></form>';
+    }
+    if (type === "restock") {
+      const item = itemById(p.id);
+      return '<form data-act="save-restock"><h2>Restock ' + esc(item ? item.name : "") + '</h2><p class="muted">In stock: ' + esc(item ? fmtQty(item.quantity) + " " + item.unit : "") + "</p>" +
+        field("Quantity to add", '<input name="quantity" inputmode="decimal" required>') +
+        '<p class="form-error" id="sheet-error"></p><button class="btn btn-primary btn-block" type="submit">Add stock</button></form>';
+    }
+    if (type === "sale") {
+      const sale = p.id ? state.sales.find(function (s) { return s.id === p.id; }) : null;
+      const item = ui.saleItemId ? itemById(ui.saleItemId) : null;
+      const picked = item ? '<div class="picked" id="picked-label">' + esc(item.name) + " · " + esc(fmtQty(stockAvailable(item.id, sale && sale.id)) + " " + item.unit) + " available</div>" : '<div class="picked" id="picked-label">No item selected</div>';
+      return '<form id="sale-form" data-act="save-sale"><div class="sheet-head"><h2>' + (sale ? "Edit sale" : "New sale") + '</h2><button type="button" class="icon-btn" data-act="close-sheet" aria-label="Close">' + svg("close") + "</button></div>" +
+        field("Item", '<input id="sale-search" placeholder="Search item" autocomplete="off" value="' + esc(item ? item.name : "") + '"><div id="sale-matches"></div>') +
+        picked +
+        field("Quantity", '<input name="quantity" id="sale-qty" inputmode="decimal" required value="' + (sale ? esc(sale.quantity) : "") + '">') +
+        field("Selling price", '<input name="price" id="sale-price" inputmode="decimal" required value="' + (sale ? esc(sale.sellingPrice) : item ? esc(item.sellingPrice) : "") + '">') +
+        '<div class="preview-line"><span>Total</span><span class="num" id="sale-total">Rs 0</span></div><div class="preview-line"><span>Profit</span><span class="num" id="sale-profit">Rs 0</span></div>' +
+        '<p class="form-error" id="sheet-error"></p><button class="btn btn-primary btn-block" type="submit">Save sale</button></form>';
+    }
+    if (type === "expense") {
+      const exp = p.id ? state.expenses.find(function (e) { return e.id === p.id; }) : null;
+      const cats = BUILTIN_CATS.concat(state.customCategories).concat([["__custom", "Custom"]]);
+      const current = exp ? (BUILTIN_CATS.concat(state.customCategories).indexOf(exp.category) >= 0 ? exp.category : "__custom") : BUILTIN_CATS[0];
+      return '<form data-act="save-expense"><div class="sheet-head"><h2>' + (exp ? "Edit expense" : "Add expense") + '</h2><button type="button" class="icon-btn" data-act="close-sheet" aria-label="Close">' + svg("close") + "</button></div>" +
+        '<div class="field">Category' + chips("category", cats, current) + "</div>" +
+        '<label class="field" id="custom-wrap"' + (current === "__custom" ? "" : " hidden") + '>Custom category<input name="custom" value="' + esc(exp && current === "__custom" ? exp.category : "") + '"></label>' +
+        field("Amount", '<input name="amount" inputmode="decimal" required value="' + (exp ? esc(exp.amount) : "") + '">') +
+        field("Date", '<input name="date" type="date" required value="' + esc(exp ? exp.date : today()) + '">') +
+        field("Note", '<input name="note" value="' + esc(exp ? exp.note : "") + '" maxlength="200">') +
+        '<p class="form-error" id="sheet-error"></p><button class="btn btn-primary btn-block" type="submit">Save expense</button></form>';
+    }
+    if (type === "customer") {
+      const c = p.id ? customerById(p.id) : null;
+      return '<form data-act="save-customer"><div class="sheet-head"><h2>' + (c ? "Edit customer" : "Add customer") + '</h2><button type="button" class="icon-btn" data-act="close-sheet" aria-label="Close">' + svg("close") + "</button></div>" +
+        field("Name", '<input name="name" required value="' + esc(c ? c.name : "") + '" maxlength="80">') +
+        field("Phone", '<input name="phone" inputmode="tel" value="' + esc(c ? c.phone : "") + '" placeholder="03xx optional">') +
+        '<p class="form-error" id="sheet-error"></p><button class="btn btn-primary btn-block" type="submit">Save customer</button></form>';
+    }
+    if (type === "udhaar" || type === "payment") {
+      return '<form data-act="save-entry"><h2>' + (type === "udhaar" ? "Add udhaar" : "Add payment") + "</h2>" +
+        field("Amount", '<input name="amount" inputmode="decimal" required>') +
+        field("Date", '<input name="date" type="date" required value="' + today() + '">') +
+        field("Note", '<input name="note" maxlength="200">') +
+        '<p class="form-error" id="sheet-error"></p><button class="btn btn-primary btn-block" type="submit">Save</button></form>';
+    }
+    return "";
+  }
+  function afterSheetRender() {
+    if (ui.sheet && ui.sheet.type === "sale") {
+      renderSaleMatches();
+      updateSalePreview();
+    }
+    if (ui.sheet && ui.sheet.type === "search") renderSearchResults();
+  }
+  const _renderSheet = renderSheet;
+  renderSheet = function () { _renderSheet(); afterSheetRender(); };
+
+  function renderSaleMatches() {
+    const input = document.getElementById("sale-search");
+    const box = document.getElementById("sale-matches");
+    if (!input || !box) return;
+    const q = input.value.trim().toLowerCase();
+    const items = state.items.filter(function (i) { return !q || i.name.toLowerCase().includes(q); }).slice(0, 8);
+    if (!state.items.length) { box.innerHTML = '<div class="muted">Add an item in Stock first.</div>'; return; }
+    box.innerHTML = items.length ? items.map(function (i) {
+      return '<button type="button" class="pick" data-act="pick-item" data-id="' + esc(i.id) + '"><span>' + esc(i.name) + '</span><span class="muted">' + esc(fmtQty(i.quantity) + " " + i.unit + " · " + formatRs(i.sellingPrice)) + "</span></button>";
+    }).join("") : '<div class="muted">No matching item.</div>';
+  }
+  function updateSalePreview() {
+    const qty = num((document.getElementById("sale-qty") || {}).value);
+    const price = num((document.getElementById("sale-price") || {}).value);
+    const totalEl = document.getElementById("sale-total");
+    const profitEl = document.getElementById("sale-profit");
+    if (!totalEl || !profitEl) return;
+    const q = qty && qty > 0 ? qty : 0;
+    const p = price !== null && price >= 0 ? price : 0;
+    const sale = ui.sheet && ui.sheet.payload.id ? state.sales.find(function (s) { return s.id === ui.sheet.payload.id; }) : null;
+    const item = ui.saleItemId ? itemById(ui.saleItemId) : null;
+    const cost = sale && item && sale.itemId === item.id ? Number(sale.costPrice) : item ? Number(item.costPrice) : 0;
+    const total = roundMoney(p * q);
+    const profit = roundMoney((p - cost) * q);
+    totalEl.textContent = formatRs(total);
+    profitEl.textContent = formatRs(profit);
+    profitEl.className = "num " + (profit < 0 ? "neg" : "pos");
+  }
+  function renderSearchResults() {
+    const q = ((document.getElementById("global-q") || {}).value || "").trim().toLowerCase();
+    const box = document.getElementById("search-results");
+    if (!box) return;
+    if (!q) { box.innerHTML = '<p class="muted search-empty">Search items and customers.</p>'; return; }
+    const items = state.items.filter(function (i) { return i.name.toLowerCase().includes(q); }).slice(0, 8);
+    const customers = state.customers.filter(function (c) { return c.name.toLowerCase().includes(q); }).slice(0, 8);
+    if (!items.length && !customers.length) { box.innerHTML = '<p class="muted search-empty">No matches.</p>'; return; }
+    function hit(icon, title, meta, act, id) {
+      return '<button type="button" class="search-hit" data-act="' + act + '" data-id="' + esc(id) + '"><span class="search-ico">' + svg(icon, 16) + '</span><span class="search-copy"><strong>' + esc(title) + "</strong><span>" + esc(meta) + "</span></span></button>";
+    }
+    box.innerHTML =
+      (items.length ? '<div class="search-group">Items</div>' + items.map(function (i) {
+        return hit("stock", i.name, fmtQty(i.quantity) + " " + i.unit + " · " + formatRs(i.sellingPrice), "edit-item", i.id);
+      }).join("") : "") +
+      (customers.length ? '<div class="search-group">Customers</div>' + customers.map(function (c) {
+        const b = balanceOf(c.id);
+        const meta = b > 0 ? formatRs(b) + " pending" : b < 0 ? formatRs(Math.abs(b)) + " advance" : "Clear";
+        return hit("khata", c.name, (c.phone ? c.phone + " · " : "") + meta, "open-customer", c.id);
+      }).join("") : "");
+  }
+  function readSettings() {
+    const f = document.getElementById("settings-form");
+    if (!f) return;
+    state.shopName = (f.shopName.value || "").trim() || "Masala Dukaan";
+    state.settings.provider = f.provider.value;
+    state.settings.apiKey = f.apiKey.value;
+    state.settings.model = f.model.value.trim();
+    state.settings.baseUrl = (f.baseUrl.value || "").trim();
+    state.settings.voice = f.voice.value;
+    save();
+    document.querySelectorAll("[data-shopname]").forEach(function (el) { el.textContent = state.shopName; });
+  }
+  function navigate(screenName) {
+    closePopover();
+    if (screenName === "agent") {
+      stopCallEngine();
+      if (screen() !== "agent") ui.stack.push("agent");
+      closeSheet();
+      if ((state.settings.apiKey || "").trim()) {
+        ui.call = blankCall();
+        ui.call.active = true;
+        paint();
+        startRec();
+      } else {
+        ui.call = blankCall();
+        paint();
+      }
+      return;
+    }
+    stopCallEngine();
+    ui.call = blankCall();
+    if (screenName === "dashboard") ui.stack = ["dashboard"];
+    else ui.stack = ["dashboard", screenName];
+    closeSheet();
+    ui.animateKpi = screenName === "dashboard";
+    paint();
+  }
+  function goCustomer(id) {
+    closePopover();
+    stopCallEngine();
+    ui.customerId = id;
+    ui.stack = ["dashboard", "khata", "customer"];
+    closeSheet();
+    paint();
+  }
+  function back() {
+    closePopover();
+    if (screen() === "agent") stopCallEngine();
+    if (ui.stack.length > 1) ui.stack.pop();
+    ui.animateKpi = screen() === "dashboard";
+    paint();
+  }
+  function ask(action, id, title, message, label) {
+    ui.confirm = { action: action, id: id, title: title, message: message, label: label, danger: true };
+    openSheet("confirm");
+  }
+  function downloadFile(name, text, type) {
+    const blob = new Blob([text], { type: type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function exportData() {
+    readSettings();
+    downloadFile("masala-dukaan-backup-" + today() + ".json", JSON.stringify({ app: "masala-dukaan", version: 1, exportedAt: new Date().toISOString(), data: state }, null, 2), "application/json");
+  }
+  function exportReport() {
+    const rows = reportRows();
+    const lines = [["Date", "Sales", "Gross profit", "Expenses", "Net"].join(",")].concat(rows.map(function (r) {
+      return [r.label, r.sales, r.gross, r.expenses, r.net].map(function (cell) {
+        const t = String(cell);
+        return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+      }).join(",");
+    }));
+    downloadFile("masala-dukaan-report-" + today() + ".csv", lines.join("\n"), "text/csv");
+    toast("Report downloaded.");
+  }
+  function importFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const parsed = JSON.parse(String(reader.result || ""));
+        state = sanitize(parsed);
+        save();
+        ui.stack = ["dashboard"];
+        ui.animateKpi = true;
+        closeSheet();
+        paint();
+        toast("Data imported.");
+      } catch (e) {
+        toast("That file could not be read.");
+      }
+    };
+    reader.readAsText(file);
+  }
+  function waLink(customer) {
+    const bal = balanceOf(customer.id);
+    const amount = formatRs(Math.abs(bal));
+    const line = bal > 0 ? "Your pending balance is " + amount + "." : bal < 0 ? "Your account has an advance of " + amount + "." : "Your account is clear.";
+    const text = "Assalamualaikum " + customer.name + ",\n\nThis is a reminder from " + state.shopName + ". " + line + "\n\nPlease clear it when you can. Thank you.";
+    let digits = String(customer.phone || "").replace(/[^\d]/g, "");
+    if (digits.startsWith("0092")) digits = digits.slice(2);
+    else if (digits.startsWith("0")) digits = "92" + digits.slice(1);
+    else if (digits.length === 10) digits = "92" + digits;
+    const base = digits ? "https://wa.me/" + digits : "https://wa.me/";
+    return base + "?text=" + encodeURIComponent(text);
+  }
+  function finishSave(message) {
+    closeSheet();
+    if (screen() === "dashboard") ui.animateKpi = true;
+    paint();
+    toast(message);
+  }
+  function onSubmit(form) {
+    const act = form.dataset.act;
+    const fd = new FormData(form);
+    if (act === "save-item") {
+      const res = upsertItem({
+        name: fd.get("name"), unit: fd.get("unit"), quantity: fd.get("quantity"),
+        costPrice: fd.get("costPrice"), sellingPrice: fd.get("sellingPrice"), alertLimit: fd.get("alertLimit") || 0
+      }, ui.sheet.payload.id || null);
+      if (!res.ok) return setSheetError(res.error);
+      finishSave(ui.sheet.payload.id ? "Item updated." : "Item added.");
+    } else if (act === "save-restock") {
+      const res = restockItem(ui.sheet.payload.id, fd.get("quantity"));
+      if (!res.ok) return setSheetError(res.error);
+      finishSave("Stock added.");
+    } else if (act === "save-sale") {
+      const res = applySale({ itemId: ui.saleItemId, quantity: fd.get("quantity"), sellingPrice: fd.get("price") }, ui.sheet.payload.id || null);
+      if (!res.ok) return setSheetError(res.error);
+      finishSave(ui.sheet.payload.id ? "Sale updated." : "Sale saved.");
+    } else if (act === "save-expense") {
+      const res = saveExpense({
+        category: fd.get("category"), custom: fd.get("custom"), amount: fd.get("amount"), date: fd.get("date"), note: fd.get("note")
+      }, ui.sheet.payload.id || null);
+      if (!res.ok) return setSheetError(res.error);
+      finishSave(ui.sheet.payload.id ? "Expense updated." : "Expense saved.");
+    } else if (act === "save-customer") {
+      const res = saveCustomer({ name: fd.get("name"), phone: fd.get("phone") }, ui.sheet.payload.id || null);
+      if (!res.ok) return setSheetError(res.error);
+      if (!ui.sheet.payload.id) {
+        ui.customerId = res.customer.id;
+        ui.stack = ["dashboard", "khata", "customer"];
+      }
+      finishSave(ui.sheet && false ? "" : (form.dataset.act === "save-customer" ? "Customer saved." : ""));
+    } else if (act === "save-entry") {
+      const res = addEntry({
+        customerId: ui.customerId, type: ui.sheet.type === "payment" ? "payment" : "udhaar",
+        amount: fd.get("amount"), date: fd.get("date"), note: fd.get("note")
+      });
+      if (!res.ok) return setSheetError(res.error);
+      finishSave(ui.sheet.type === "payment" ? "Payment saved." : "Udhaar saved.");
+    } else if (act === "send-typed") {
+      const input = document.getElementById("type-box");
+      const text = (input.value || "").trim();
+      if (!text) return;
+      input.value = "";
+      handleUtterance(text);
+    }
+  }
+  document.addEventListener("click", function (e) {
+    const el = e.target.closest("[data-act]");
+    if (!el || el.closest("form") && el.tagName === "BUTTON" && el.type === "submit") return;
+    const act = el.dataset.act;
+    if (act === "bar") {
+      const was = el.classList.contains("on");
+      document.querySelectorAll(".bar-col.on").forEach(function (n) { n.classList.remove("on"); });
+      if (!was) el.classList.add("on");
+      return;
+    }
+    if (act === "nav") navigate(el.dataset.screen);
+    else if (act === "back") back();
+    else if (act === "open-more") { if (ui.popover === "more") closePopover(); else openPopover("more"); }
+    else if (act === "open-search") { if (ui.popover === "search") closePopover(); else openPopover("search"); }
+    else if (act === "close-pop") closePopover();
+    else if (act === "close-sheet") closeSheet();
+    else if (act === "period") { ui.period = el.dataset.p; ui.animateKpi = true; paint(); }
+    else if (act === "open-add-item") openSheet("item", {});
+    else if (act === "open-add-sale") { ui.saleItemId = null; openSheet("sale", {}); }
+    else if (act === "open-add-expense") openSheet("expense", {});
+    else if (act === "open-add-customer") openSheet("customer", {});
+    else if (act === "edit-item") { closePopover(); closeSheet(); if (screen() !== "stock" && screen() !== "dashboard") navigate("stock"); openSheet("item", { id: el.dataset.id }); }
+    else if (act === "restock") openSheet("restock", { id: el.dataset.id });
+    else if (act === "edit-sale") { const sale = state.sales.find(function (s) { return s.id === el.dataset.id; }); ui.saleItemId = sale ? sale.itemId : null; openSheet("sale", { id: el.dataset.id }); }
+    else if (act === "edit-expense") openSheet("expense", { id: el.dataset.id });
+    else if (act === "open-customer") goCustomer(el.dataset.id);
+    else if (act === "edit-customer") openSheet("customer", { id: ui.customerId });
+    else if (act === "open-udhaar") openSheet("udhaar", {});
+    else if (act === "open-payment") openSheet("payment", {});
+    else if (act === "ask-delete-item") ask("delete-item", el.dataset.id, "Delete this item?", "Past sales stay in history. Stock for this item will be removed.", "Delete");
+    else if (act === "ask-delete-sale") ask("delete-sale", el.dataset.id, "Delete this sale?", "The quantity will be added back to stock.", "Delete");
+    else if (act === "ask-delete-expense") ask("delete-expense", el.dataset.id, "Delete this expense?", "This removes it from reports.", "Delete");
+    else if (act === "ask-delete-entry") ask("delete-entry", el.dataset.id, "Delete this entry?", "The customer balance will change.", "Delete");
+    else if (act === "ask-delete-customer") ask("delete-customer", ui.customerId, "Delete this customer?", "Their udhaar entries will be removed too.", "Delete");
+    else if (act === "ask-clear") ask("clear-1", null, "Clear all data?", "This removes items, sales, khata, expenses, and settings from this device.", "Continue");
+    else if (act === "confirm-yes") {
+      const c = ui.confirm || {};
+      if (c.action === "clear-1") {
+        ui.confirm = { action: "clear-2", title: "Delete everything?", message: "Confirm again. This cannot be undone.", label: "Delete everything", danger: true };
+        renderSheet();
+      } else if (c.action === "clear-2") {
+        state = defaultState(); save(); ui.stack = ["dashboard"]; ui.customerId = null; ui.animateKpi = true; closeSheet(); paint(); toast("All data cleared.");
+      } else if (c.action === "delete-item") { deleteItem(c.id); finishSave("Item deleted."); }
+      else if (c.action === "delete-sale") { deleteSale(c.id); finishSave("Sale deleted."); }
+      else if (c.action === "delete-expense") { deleteExpense(c.id); finishSave("Expense deleted."); }
+      else if (c.action === "delete-entry") { deleteEntry(c.id); finishSave("Entry deleted."); }
+      else if (c.action === "delete-customer") { deleteCustomer(c.id); ui.stack = ["dashboard", "khata"]; ui.customerId = null; finishSave("Customer deleted."); }
+    } else if (act === "chip") {
+      const wrap = el.closest(".chips");
+      wrap.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("on"); });
+      el.classList.add("on");
+      const input = document.getElementById(wrap.dataset.target);
+      if (input) input.value = el.dataset.value;
+      if (wrap.dataset.target === "category") {
+        const custom = document.getElementById("custom-wrap");
+        if (custom) custom.hidden = el.dataset.value !== "__custom";
+      }
+    } else if (act === "pick-item") {
+      ui.saleItemId = el.dataset.id;
+      const item = itemById(ui.saleItemId);
+      const sale = ui.sheet && ui.sheet.payload.id ? state.sales.find(function (s) { return s.id === ui.sheet.payload.id; }) : null;
+      const label = document.getElementById("picked-label");
+      if (label && item) label.textContent = item.name + " · " + fmtQty(stockAvailable(item.id, sale && sale.id)) + " " + item.unit + " available";
+      const price = document.getElementById("sale-price");
+      if (price && item) price.value = sale && sale.itemId === item.id ? sale.sellingPrice : item.sellingPrice;
+      const search = document.getElementById("sale-search");
+      if (search && item) search.value = item.name;
+      const box = document.getElementById("sale-matches");
+      if (box) box.innerHTML = "";
+      updateSalePreview();
+    } else if (act === "whatsapp") {
+      const c = customerById(ui.customerId);
+      if (c) window.open(waLink(c), "_blank", "noopener");
+    } else if (act === "month") {
+      const next = shiftMonth(ui.reportMonth, Number(el.dataset.delta));
+      if (next <= today().slice(0, 7)) { ui.reportMonth = next; paint(); }
+    } else if (act === "report-mode") { ui.reportMode = el.dataset.mode; paint(); }
+    else if (act === "export-report") exportReport();
+    else if (act === "export-data") exportData();
+    else if (act === "import-data") document.getElementById("import-file").click();
+    else if (act === "toggle-key") {
+      const input = document.querySelector("[name=apiKey]");
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      el.textContent = show ? "Hide" : "Show";
+    } else if (act === "test-connection") {
+      readSettings();
+      const out = document.getElementById("test-result");
+      const btn = document.getElementById("test-btn");
+      out.textContent = "Testing…";
+      out.className = "hint";
+      btn.disabled = true;
+      llm({ system: "Reply with the single word OK.", log: [{ role: "user", text: "ping" }] }, null).then(function (res) {
+        out.textContent = (res.text || "").trim() ? "Connected." : "Connected, but the model returned an empty reply.";
+        out.className = "hint ok-text";
+      }).catch(function (err) {
+        out.textContent = err.message || "Connection failed.";
+        out.className = "hint bad-text";
+      }).finally(function () { btn.disabled = false; });
+    } else if (act === "end-call") {
+      stopCallEngine();
+      if (screen() === "agent" && ui.stack.length > 1) ui.stack.pop();
+      ui.animateKpi = screen() === "dashboard";
+      paint();
+    } else if (act === "retry-mic") {
+      if (ui.call.active && !ui.call.busy) startRec();
+    }
+  });
+  document.addEventListener("submit", function (e) {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement) || !form.dataset.act) return;
+    e.preventDefault();
+    onSubmit(form);
+  });
+  document.addEventListener("input", function (e) {
+    const t = e.target;
+    if (t.closest && t.closest("#settings-form")) { readSettings(); return; }
+    if (t.id === "q-stock") {
+      ui.stockQuery = t.value;
+      const q = t.value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll("[data-item]").forEach(function (card) {
+        const hide = !!q && String(card.getAttribute("data-name") || "").indexOf(q) < 0;
+        card.hidden = hide;
+        if (!hide) shown++;
+      });
+      let note = document.getElementById("stock-filter-empty");
+      if (!note) {
+        note = document.createElement("p");
+        note.id = "stock-filter-empty";
+        note.className = "muted";
+        note.textContent = "No items match your search.";
+        const stack = t.closest(".stack");
+        if (stack) stack.appendChild(note);
+      }
+      note.hidden = !q || shown > 0;
+      return;
+    }
+    if (t.id === "global-q") renderSearchResults();
+    if (t.id === "sale-search") renderSaleMatches();
+    if (t.id === "sale-qty" || t.id === "sale-price") updateSalePreview();
+  });
+  document.addEventListener("change", function (e) {
+    const t = e.target;
+    if (t.id === "import-file") { importFile(t.files && t.files[0]); t.value = ""; return; }
+    if (t.name === "provider" && t.closest("#settings-form")) {
+      const row = document.getElementById("base-row");
+      if (row) row.hidden = t.value !== "custom";
+      const model = document.querySelector("#settings-form [name=model]");
+      if (model && (!model.value.trim() || ALL_DEFAULTS.has(model.value.trim()))) model.value = DEFAULT_MODELS[t.value] || "";
+      readSettings();
+    }
+    if (t.name === "voice") readSettings();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (ui.popover) closePopover();
+      else if (ui.sheet) closeSheet();
+    }
+    if (e.key === "Enter" && e.target.id === "sale-search") {
+      e.preventDefault();
+      const first = document.querySelector("#sale-matches [data-act=pick-item]");
+      if (first) first.click();
+    }
+  });
+  if (window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = function () { window.speechSynthesis.getVoices(); };
+  }
+  window.addEventListener("resize", function () { if (ui.popover) placePopover(); });
+  paint();
+  window.__shop = {
+    get state() { return state; },
+    metrics: metrics,
+    balanceOf: balanceOf,
+    formatRs: formatRs
+  };
+})();
+</script>
+</body>
+</html>
